@@ -4,8 +4,8 @@
 // ---------- the ready-made sets: [emoji, action, short how-to]
 const SETS={
   dirty:{name:"Dirty Santa",blurb:"The classic: open, steal, swap and pass.",faces:[
-    ["🎁","Open a new gift","Pick any wrapped gift from the pile and open it."],
-    ["🦹","Steal a gift","Take any opened gift from someone. They get your gift, or open a new one if you don't have one."],
+    ["🦹","Steal a gift","Take any gift from someone and give them yours."],
+    ["🧭","Swap with a neighbor","Trade gifts with the person on your left or right."],
     ["🔁","Swap with anyone","Trade gifts with anyone you choose."],
     ["⬅️","Pass your gift left","Hand your gift to the person on your left."],
     ["➡️","Pass your gift right","Hand your gift to the person on your right."],
@@ -18,8 +18,8 @@ const SETS={
     ["⭐","Wild card","You choose any action on this list."],
   ]},
   kind:{name:"Kind Santa",blurb:"No stealing. Good for kids and gentle crowds.",faces:[
-    ["🎁","Open a new gift","Pick any wrapped gift from the pile and open it."],
-    ["🎁","Open a new gift","Pick any wrapped gift from the pile and open it."],
+    ["🧭","Swap with a neighbor","Trade gifts with the person on your left or right. Ask nicely!"],
+    ["👀","Shake and guess","Shake your gift, guess out loud what it is, then pass it left."],
     ["🔁","Trade with a friend","Offer a trade to anyone. They can say yes or no."],
     ["⬅️","Pass your gift left","Hand your gift to the person on your left."],
     ["➡️","Pass your gift right","Hand your gift to the person on your right."],
@@ -32,14 +32,14 @@ const SETS={
     ["⭐","Your choice","You choose any action on this list."],
   ]},
   chaos:{name:"Total Chaos",blurb:"Lots of passing. Nothing is safe until the end.",faces:[
-    ["🦹","Steal a gift","Take any opened gift from someone. They get yours."],
-    ["🦹","Steal a gift","Take any opened gift from someone. They get yours."],
+    ["🦹","Steal a gift","Take any gift from someone and give them yours."],
+    ["🦹","Steal a gift","Take any gift from someone and give them yours."],
     ["🌀","Everyone passes left","Every person hands their gift one seat to the left."],
     ["🌪️","Everyone passes right","Every person hands their gift one seat to the right."],
     ["🔀","Everyone passes left twice","Every gift moves two seats to the left."],
     ["🎡","Spin it","Everyone passes left, then you roll again."],
     ["🔁","Swap with anyone","Trade gifts with anyone you choose."],
-    ["🤲","Give it away","Give your gift to anyone. They give you nothing back. Open a new one if any are left."],
+    ["🔂","Double swap","Swap gifts with anyone. Then they swap with anyone they choose."],
     ["🎯","Steal from the leader","Take the gift everyone seems to want most."],
     ["🙈","Blind steal","Close your eyes and point. Swap gifts with whoever you point at."],
     ["⏪","Undo","Reverse the last move that was made."],
