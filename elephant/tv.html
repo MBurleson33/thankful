@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5eee2">
+<title>White Elephant Bluff · TV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the same printed menu card, scaled for a room and dressed for Christmas. Legible from the couch.
+   IDEA: the gift table at a white elephant party: one present in the spotlight, the rest under the tree.
+   PICTURE: a big drawn present, the timer, and who's bid; then the unwrapping and who fibbed.
+   COLOUR and TYPE: cream linen, cranberry, forest green, soft gold; Fraunces + Figtree.
+   LAYOUT: one composition per phase, nothing scrolls, big type sized by viewport. */
+:root{
+  --linen:#f5eee2;--card:#fffcf7;--ink:#2b2420;--muted:#7a6b5d;--line:rgba(43,36,32,.13);
+  --cran:#8e2638;--cran-soft:#f3e1e1;--forest:#2f4a3a;--gold:#b08a3e;--gold-soft:#e6d6b0;--gold-pale:#f6eedb;
+  --serif:"Fraunces",Georgia,serif;--sans:"Figtree",system-ui,sans-serif;
+  --shadow:0 2px 2px rgba(60,40,20,.06),0 30px 60px -34px rgba(60,40,20,.5);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{color:var(--ink);font-family:var(--sans);overflow:hidden;background-color:var(--linen);
+  background-image:repeating-linear-gradient(0deg,rgba(120,90,50,.018) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,90,50,.014) 0 1px,transparent 1px 5px),radial-gradient(90% 70% at 50% 0%,#fbf6ec 0%,transparent 70%)}
+.hidden{display:none!important}
+.stage{height:100vh;display:grid;grid-template-rows:auto 1fr;padding:2.4vw 3.4vw 2.8vw;gap:1.8vw}
+.top{display:flex;align-items:center;justify-content:space-between;gap:2vw;padding-bottom:1.2vw;border-bottom:1px solid var(--gold-soft)}
+.brand{display:flex;align-items:center;gap:1vw;font-family:var(--serif);font-weight:600;font-size:clamp(18px,1.9vw,34px)}
+.brand svg{width:clamp(30px,2.8vw,52px)}
+.joinpill{display:flex;align-items:baseline;gap:.8vw;color:var(--muted);font-size:clamp(14px,1.3vw,22px)}
+.joinpill span{color:var(--ink);font-weight:600}
+.joinpill b{font-family:var(--serif);font-weight:600;color:var(--cran);font-size:1.6em;letter-spacing:.14em}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:1.2vw;box-shadow:var(--shadow);position:relative}
+.sheet::after{content:"";position:absolute;inset:.5vw;border:1px solid var(--gold-soft);border-radius:.8vw;pointer-events:none}
+.sheet>*{position:relative;z-index:1}
+.hello{display:flex;align-items:center;gap:1vw;font-family:var(--serif);font-style:italic;font-size:clamp(20px,2vw,36px);color:var(--cran)}
+.hello::before,.hello::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold) 30%,var(--gold) 70%,transparent)}
+h2{margin:0 0 1vw;font-family:var(--serif);font-weight:600;font-size:clamp(22px,2.1vw,40px)}
+
+.entry{display:grid;place-items:center;text-align:center}
+.entry .sheet{padding:3.4vw 4vw;max-width:680px;width:100%}
+.entry h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,3.2vw,54px);margin:0 0 .4em}
+.entry p{color:var(--muted);font-size:clamp(16px,1.3vw,22px);margin:0 0 1.4em;line-height:1.5}
+.entry input{width:100%;font:600 clamp(40px,4.6vw,76px) var(--serif);letter-spacing:.3em;text-align:center;text-transform:uppercase;background:#fff;border:1px solid rgba(43,36,32,.22);border-radius:14px;padding:.15em .3em;outline:none;color:var(--ink)}
+.entry input:focus{border-color:var(--forest);box-shadow:0 0 0 4px rgba(47,74,58,.15)}
+.entry button{margin-top:18px;width:100%;border:0;border-radius:14px;background:var(--forest);color:#fbf6ec;font:600 clamp(18px,1.6vw,26px) var(--sans);padding:.75em;cursor:pointer}
+.entry .err{color:var(--cran);font-weight:600;min-height:1.4em;margin-top:12px;font-size:clamp(15px,1.2vw,20px)}
+
+.collect{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:3.4vw;align-items:center;min-height:0}
+.joinbox{text-align:center;padding:3vw 2.4vw}
+.joinbox .lbl{color:var(--muted);font-size:clamp(16px,1.4vw,24px);font-family:var(--serif);font-style:italic}
+.joinbox .url{font-weight:600;font-size:clamp(18px,1.7vw,30px);margin-top:.2em}
+.joinbox .code{font-family:var(--serif);font-weight:600;color:var(--cran);font-size:clamp(64px,9vw,170px);letter-spacing:.1em;line-height:1;margin:.12em 0 .1em}
+.qr{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:.8vw;padding:.9vw;margin-top:1.2vw}
+.qr svg{display:block;width:clamp(110px,11vw,210px);height:clamp(110px,11vw,210px)}
+.right{display:grid;gap:1.8vw;align-content:center;min-height:0}
+.pcard{position:relative;background:var(--forest);color:#fbf6ec;border-radius:1.2vw;box-shadow:var(--shadow);padding:2vw 2.4vw}
+.pcard::after{content:"";position:absolute;inset:.5vw;border:1px solid rgba(230,214,176,.45);border-radius:.8vw;pointer-events:none}
+.pcard .k{font-family:var(--serif);font-style:italic;color:var(--gold-soft);font-size:clamp(15px,1.3vw,22px)}
+.pcard .q{font-family:var(--serif);font-weight:500;font-size:clamp(22px,2.2vw,40px);line-height:1.2;margin-top:.3em}
+.roster{padding:1.8vw 2.2vw}
+.roster .head{font-family:var(--serif);font-weight:600;font-size:clamp(20px,1.9vw,34px);margin-bottom:1vw}
+.chips{display:flex;flex-wrap:wrap;gap:.7vw}
+.chip{display:flex;align-items:center;gap:.55vw;border:1px solid var(--line);border-radius:999px;padding:.35vw 1.1vw .35vw .45vw;font-weight:600;font-size:clamp(16px,1.5vw,26px);background:var(--card);color:var(--muted);transition:background .3s,color .3s}
+.chip i{font-style:normal;width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:.65em}
+.chip.on{background:var(--forest);border-color:var(--forest);color:#fbf6ec}
+.chip.on i{background:#fbf6ec;color:var(--forest);border-color:#fbf6ec}
+.chip.pop{animation:rise .45s ease-out}
+
+/* bidding */
+.bidView{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:3vw;min-height:0}
+.spot{display:grid;grid-template-rows:auto 1fr auto auto;gap:1vw;text-align:center;min-height:0}
+.spot .gn{font-family:var(--serif);font-weight:600;font-size:clamp(22px,2.2vw,40px)}
+.spot .art{min-height:0;display:grid;place-items:center}
+.spot .art svg{height:44vh;width:auto;max-width:100%}
+.spot .art svg.present:not(.open){animation:wiggle 4s ease-in-out infinite;transform-origin:50% 95%}
+@keyframes wiggle{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-3deg)}92%{transform:rotate(3deg)}95%{transform:rotate(-2deg)}}
+.spot .wrapTxt{font-family:var(--serif);font-style:italic;font-size:clamp(26px,2.8vw,52px);line-height:1.15;text-wrap:balance}
+.side{display:grid;grid-template-rows:auto auto auto;gap:1.6vw;min-height:0;align-content:center}
+.clock{text-align:center;padding:1.6vw}
+.clock b{display:block;font-family:var(--serif);font-weight:600;color:var(--cran);font-size:clamp(64px,7vw,140px);line-height:1}
+.clock span{color:var(--muted);font-size:clamp(16px,1.4vw,24px)}
+.tbar{height:1.1vw;min-height:10px;border-radius:999px;background:var(--gold-pale);border:1px solid var(--gold-soft);overflow:hidden;margin-top:1vw}
+.tbar i{display:block;height:100%;width:100%;background:var(--forest);transform-origin:left}
+.tbar.low i{background:var(--cran)}
+.whisper{font-family:var(--serif);font-style:italic;font-size:clamp(18px,1.6vw,30px);color:var(--muted);text-align:center}
+.tree{display:flex;gap:1vw;justify-content:center;align-items:flex-end;flex-wrap:wrap}
+.tree .t{width:clamp(40px,4.2vw,80px);text-align:center;opacity:.95}
+.tree .t svg{width:100%;height:auto;display:block}
+.tree .t.cur{outline:.25vw solid var(--cran);outline-offset:.3vw;border-radius:.6vw}
+.tree .t.gone{opacity:.35}
+.tree .t span{display:block;font-size:clamp(10px,.85vw,15px);color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* reveal */
+.revView{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.6vw;min-height:0}
+.revLeft{display:grid;grid-template-rows:1fr auto;gap:1.4vw;min-height:0}
+.unwrap{position:relative;background:var(--card);border:1px solid var(--line);border-radius:.6vw;box-shadow:0 2px 2px rgba(60,40,20,.08),0 40px 70px -40px rgba(60,40,20,.6);padding:1.6vw 2.4vw 2.2vw;text-align:center;display:flex;flex-direction:column;justify-content:center;min-height:0;animation:card .7s cubic-bezier(.2,.7,.3,1)}
+.unwrap::before{content:"";position:absolute;inset:.7vw;border:1px solid var(--gold);border-radius:.3vw;pointer-events:none}
+.unwrap>*{position:relative}
+.unwrap svg{height:clamp(90px,13vw,240px);width:auto;display:block;margin:0 auto}
+.unwrap .k{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:clamp(18px,1.6vw,30px)}
+.unwrap .nm{font-family:var(--serif);font-weight:600;font-size:clamp(34px,3.8vw,72px);line-height:1.05;text-wrap:balance;margin:.2em 0}
+.unwrap .bl{color:var(--muted);font-size:clamp(16px,1.5vw,26px);margin:0 0 .8vw}
+.vtag{align-self:center;display:inline-block;border-radius:999px;padding:.2em .9em;font-family:var(--serif);font-weight:600;font-size:clamp(24px,2.4vw,46px);color:#fbf6ec;background:var(--forest)}
+.vtag.neg{background:var(--cran)}.vtag.zero{background:var(--gold)}
+@keyframes card{from{opacity:0;transform:translateY(5vh) scale(.97)}}
+.banner{position:relative;background:var(--forest);color:#fbf6ec;border-radius:1.2vw;padding:1.3vw 2vw;box-shadow:var(--shadow);text-align:center;animation:rise .6s cubic-bezier(.2,.7,.3,1)}
+.banner::after{content:"";position:absolute;inset:.5vw;border:1px solid rgba(230,214,176,.4);border-radius:.8vw;pointer-events:none}
+.banner.bad{background:var(--cran)}
+.banner.none{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.banner b{display:block;font-family:var(--serif);font-weight:600;font-size:clamp(26px,2.8vw,52px);line-height:1.05}
+.banner span{font-size:clamp(15px,1.4vw,24px);opacity:.9}
+.revRight{display:grid;grid-template-rows:auto auto;gap:1.6vw;align-content:start;min-height:0;overflow:hidden}
+.told{padding:1.6vw 2vw}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto 4.5em;gap:1.2vw;align-items:center;padding:.45vw 0;border-bottom:1px solid var(--line);font-weight:600;font-size:clamp(16px,1.55vw,28px)}
+.trow:last-child{border-bottom:0}
+.trow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow .tp{font-size:.8em;border-radius:999px;padding:.1em .7em;white-space:nowrap}
+.trow .tp.t{background:rgba(47,74,58,.12);color:var(--forest)}.trow .tp.f{background:var(--cran-soft);color:var(--cran)}
+.trow .bd{text-align:right;font-family:var(--serif)}
+.trow .bd.none{color:var(--muted);font-family:var(--sans);font-weight:500;font-size:.7em}
+.trow.won .nm{color:var(--forest)}.trow.won .nm::after{content:" 🎁"}
+.trow.head{font-size:clamp(12px,1vw,17px);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+.board{padding:1.6vw 2vw;overflow:hidden;align-self:start}
+.row{display:flex;align-items:center;gap:1vw;padding:.55vw 0;border-bottom:1px solid var(--line);font-weight:600;font-size:clamp(17px,1.6vw,30px)}
+.row:last-child{border-bottom:0}
+.row .medal{width:1.6em;height:1.6em;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:.7em;color:var(--gold);flex:none}
+.row.lead .medal{background:var(--gold);border-color:var(--gold);color:#fbf6ec}
+.row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nm small{display:block;font-weight:500;color:var(--muted);font-size:.6em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .gain{font-size:.7em}.row .gain.up{color:var(--forest)}.row .gain.dn{color:var(--cran)}
+.row .mv{font-size:.6em;color:var(--forest);width:2.2em;text-align:center}.row .mv.dn{color:var(--cran)}
+.row>span:last-child{font-family:var(--serif)}
+
+.finalView{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3vw;align-items:center;min-height:0}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:1.2vw}
+.pod{text-align:center}
+.pod .nm{font-weight:600;font-size:clamp(20px,2.2vw,42px);overflow-wrap:anywhere}
+.pod .pt{color:var(--muted);font-size:clamp(14px,1.3vw,24px);margin-bottom:.6vw}
+.pod .blk{border-radius:1vw 1vw .3vw .3vw;color:#fbf6ec;font-family:var(--serif);font-weight:600;font-size:clamp(40px,4vw,80px);display:grid;place-items:center;box-shadow:var(--shadow)}
+.pod.p1 .blk{background:var(--gold);height:16vw}.pod.p2 .blk{background:var(--forest);height:11vw}.pod.p3 .blk{background:var(--cran);height:8vw}
+.awards{display:grid;gap:1vw;margin-top:2vw}
+.award{display:flex;gap:1vw;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:1vw;padding:1vw 1.4vw}
+.award .ic{font-size:clamp(24px,2.4vw,44px)}
+.award b{display:block;font-family:var(--serif);font-size:clamp(18px,1.7vw,32px)}
+.award span{color:var(--muted);font-size:clamp(14px,1.25vw,22px)}
+
+.net{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:#fbf6ec;border-radius:999px;padding:8px 16px;font-weight:600;display:none}
+.net.on{display:block}
+@keyframes rise{from{transform:translateY(2vh);opacity:0}}
+@media (max-width:820px){
+  body{overflow:auto}.stage{height:auto;min-height:100vh}
+  .collect,.bidView,.revView,.finalView{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="tv">
+<div class="stage">
+  <div class="top">
+    <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#f6eedb" stroke="#b08a3e" stroke-width="1.4"/><rect x="17" y="28" width="30" height="22" rx="2" fill="#8e2638" stroke="#2b2420" stroke-width="1.2"/><rect x="15" y="22" width="34" height="8" rx="2" fill="#8e2638" stroke="#2b2420" stroke-width="1.2"/><rect x="29.5" y="22" width="5" height="28" fill="#e6c36a"/><path d="M32 22c-3-7-11-7-9-2 1 3 6 3 9 2zM32 22c3-7 11-7 9-2-1 3-6 3-9 2z" fill="#e6c36a" stroke="#2b2420" stroke-width="1"/></svg><span>White Elephant Bluff</span></div>
+    <div class="joinpill hidden" id="pill">Join at <span id="pillHost"></span> · code <b id="pillCode"></b></div>
+  </div>
+
+  <main class="entry" id="vEntry">
+    <form class="sheet" id="entryForm" autocomplete="off">
+      <h1>TV mode</h1>
+      <p>Type the game's 4-letter code. This screen shows each gift, the timer and the unwrapping for the whole room. It doesn't count as a player, and it never shows anyone's tip.</p>
+      <input id="codeIn" maxlength="4" placeholder="CODE" autocapitalize="characters" spellcheck="false" aria-label="Game code">
+      <button type="submit">Show the game</button>
+      <div class="err" id="entryErr"></div>
+    </form>
+  </main>
+
+  <main class="collect hidden" id="vLobby">
+    <div class="sheet joinbox">
+      <div class="lbl">Grab your phone and go to</div>
+      <div class="url" id="joinUrl"></div>
+      <div class="lbl" style="margin-top:1vw">then join with code</div>
+      <div class="code" id="bigCode">ABCD</div>
+      <div class="qr" id="qr" aria-label="QR code to join"></div>
+    </div>
+    <div class="right">
+      <div class="hello">Bid, bluff, unwrap</div>
+      <div class="pcard"><div class="k" id="lK">White Elephant Bluff</div><div class="q">Everyone starts with 100 Jingle Bucks. Each gift comes with a secret tip on your phone, and some tips are fake. Bid in secret. Highest bid wins.</div></div>
+      <div class="sheet roster"><div class="head" id="lHead">Waiting for players</div><div class="chips" id="lChips"></div></div>
+    </div>
+  </main>
+
+  <main class="bidView hidden" id="vBid">
+    <div class="spot">
+      <div class="gn" id="bNum">Gift 1 of 8</div>
+      <div class="art" id="bArt"></div>
+      <div class="wrapTxt" id="bWrap"></div>
+      <div class="tree" id="bTree"></div>
+    </div>
+    <div class="side">
+      <div class="sheet clock"><b id="bLeft">45</b><span>seconds to bid</span><div class="tbar" id="tbar"><i id="tfill"></i></div></div>
+      <div class="whisper">Check your phone for your elf's tip. Some elves lie.</div>
+      <div class="sheet roster"><div class="head" id="bHead">Bids in</div><div class="chips" id="bChips"></div></div>
+    </div>
+  </main>
+
+  <main class="revView hidden" id="vRev">
+    <div class="revLeft">
+      <div class="unwrap" id="rCard"><div id="rArt"></div><div class="k" id="rK">Gift 1 is…</div><div class="nm" id="rName"></div><p class="bl" id="rBlurb"></p><span class="vtag" id="rVal"></span></div>
+      <div class="banner" id="rBan"><b id="rBanB"></b><span id="rBanS"></span></div>
+    </div>
+    <div class="revRight">
+      <div class="sheet told"><h2>What the elves said</h2><div id="rTold"></div></div>
+      <div class="sheet board"><h2 id="rBH">Standings</h2><div id="rBoard"></div></div>
+    </div>
+  </main>
+
+  <main class="finalView hidden" id="vFinal">
+    <div><div class="hello" style="margin-bottom:2vw">Final results</div><div class="podium" id="podium"></div><div class="awards" id="awards"></div></div>
+    <div class="sheet board"><h2>Everyone's haul</h2><div id="fBoard"></div></div>
+  </main>
+</div>
+<div class="net" id="net">Reconnecting…</div>
+
+<script src="common.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="/party-link.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const VIEWS=["vEntry","vLobby","vBid","vRev","vFinal"];
+const show=id=>VIEWS.forEach(v=>$(v).classList.toggle("hidden",v!==id));
+const sgn=v=>v>0?`+${v}`:v<0?`−${Math.abs(v)}`:"0";
+let code="", poller=null, fails=0, L={key:"",bid:{}}, lock=null, J=null, skew=0, ticking=null, pinged=false;
+const now=()=>Date.now()+skew;
+const joinBase=location.origin+location.pathname.replace(/[^/]*$/,"");
+$("pillHost").textContent=joinBase.replace(/^https?:\/\//,"").replace(/\/$/,""); $("joinUrl").textContent=$("pillHost").textContent;
+
+async function wake(){ try{ if("wakeLock" in navigator) lock=await navigator.wakeLock.request("screen"); }catch(e){} }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&code) wake(); });
+$("codeIn").addEventListener("input",e=>{ e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,""); });
+$("entryForm").addEventListener("submit",e=>{ e.preventDefault(); start($("codeIn").value.trim()); });
+
+async function fetchRoom(){
+  const r=await fetch(`/api/elephant?code=${encodeURIComponent(code)}&pid=tvscreen`,{cache:"no-store"});
+  const j=await r.json().catch(()=>({error:"The game server didn't answer."}));
+  if(!r.ok){ const e=new Error(j.error||"Something went wrong."); e.status=r.status; throw e; }
+  return j;
+}
+async function start(c){
+  c=(c||"").toUpperCase();
+  if(!/^[A-Z]{4}$/.test(c)){ $("entryErr").textContent="Type the 4-letter code from the host's phone."; return; }
+  code=c; $("entryErr").textContent="";
+  try{ const j=await fetchRoom(); history.replaceState(null,"",`?code=${code}${window.PARTY?`&party=${window.PARTY.code}`:""}`); render(j); clearInterval(poller); poller=setInterval(poll,1200); wake(); }
+  catch(e){ $("entryErr").textContent=e.message; code=""; }
+}
+async function poll(){
+  try{ const j=await fetchRoom(); fails=0; $("net").classList.remove("on"); render(j); }
+  catch(e){ if(e.status===404){ clearInterval(poller); code=""; $("pill").classList.add("hidden"); show("vEntry"); $("entryErr").textContent="That game has ended. Type a new code."; return; } if(++fails>=2) $("net").classList.add("on"); }
+}
+function qr(){ try{ const q=qrcode(0,"M"); q.addData(`${joinBase}?code=${code}`); q.make(); $("qr").innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true}); }catch(e){ $("qr").classList.add("hidden"); } }
+
+const nameOf=id=>(J.players.find(p=>p.id===id)||{name:"Someone"}).name;
+function rows(j){ const sc=j.scores||[]; return j.players.map(p=>({p,s:sc.find(x=>x.id===p.id)||{coins:j.room.start,gifts:[],total:j.room.start}})).sort((a,b)=>b.s.total-a.s.total||a.p.name.localeCompare(b.p.name)); }
+function board(j,el,max,opts){
+  const prev=j.room.prevRanks||{}, R=j.result;
+  el.innerHTML=rows(j).slice(0,max).map((x,i)=>{
+    const rank=i+1, was=prev[x.p.id];
+    const mv=opts.moves&&was?(was>rank?`<span class="mv">▲${was-rank}</span>`:was<rank?`<span class="mv dn">▼${rank-was}</span>`:'<span class="mv"></span>'):"";
+    const won=opts.moves&&R&&R.winner===x.p.id?R.value-R.price:null;
+    const sub=opts.gifts?(x.s.gifts.length?x.s.gifts.map(g=>`${g.name.replace(/^an? /i,"")} (${sgn(g.value)})`).join(", "):"No gifts")+` · ${x.s.coins} Jingle Bucks left`:`${x.s.coins} Jingle Bucks${x.s.gifts.length?` + ${x.s.gifts.length} gift${x.s.gifts.length>1?"s":""}`:""}`;
+    return `<div class="row ${rank===1&&x.s.total>0?"lead":""}"><span class="medal">${rank}</span><span class="nm">${esc(x.p.name)}<small>${esc(sub)}</small></span>${won!==null?`<span class="gain ${won>=0?"up":"dn"}">${sgn(won)}</span>`:""}${mv}<span>${x.s.total}</span></div>`;
+  }).join("");
+}
+
+function tick(){
+  ticking=null;
+  if(!J||J.room.phase!=="bid") return;
+  const g=J.gift, t=now();
+  const frac=Math.max(0,Math.min(1,(g.bidEnd-t)/(g.bidEnd-g.bidAt)));
+  $("tfill").style.transform=`scaleX(${frac})`; $("tbar").classList.toggle("low",frac<.25);
+  $("bLeft").textContent=Math.max(0,Math.ceil((g.bidEnd-t)/1000));
+  if(frac<=0&&!pinged){ pinged=true; setTimeout(poll,900); }
+  ticking=requestAnimationFrame(tick);
+}
+function tree(j){
+  return (j.gifts||[]).map(g=>`<div class="t ${g.n===j.room.gi?"cur":""} ${g.n<j.room.gi?"gone":""}">${presentSVG(g.look,{open:g.n<j.room.gi})}<span>${g.n<j.room.gi?esc(g.winner?nameOf(g.winner):"Nobody"):g.n+1}</span></div>`).join("");
+}
+
+function render(j){
+  J=j; const r=j.room, P=j.players;
+  if(typeof j.now==="number") skew=j.now-Date.now();
+  const key=`${r.phase}:${r.game}:${r.gi}`, changed=L.key!==key;
+  $("pill").classList.toggle("hidden",r.phase==="lobby"); $("pillCode").textContent=r.code;
+  if(r.phase==="lobby"){
+    if(changed){ show("vLobby"); $("bigCode").textContent=r.code; qr(); }
+    $("lK").textContent=`${r.count} gifts · ${r.secs} seconds to bid each`;
+    $("lHead").textContent=P.length?`${P.length} player${P.length===1?"":"s"} in${P.length<3?" · need at least 3":""}`:"Waiting for players to join";
+    $("lChips").innerHTML=P.map(p=>`<span class="chip on"><i>✓</i>${esc(p.name)}</span>`).join("");
+  }
+  else if(r.phase==="bid"){
+    if(changed){ show("vBid"); L.bid={}; pinged=false; $("bArt").innerHTML=presentSVG(j.gift.look); }
+    $("bNum").textContent=`Gift ${r.gi+1} of ${r.total}`; $("bWrap").textContent=j.gift.wrap;
+    $("bTree").innerHTML=tree(j);
+    const inN=P.filter(p=>p.bid).length;
+    $("bHead").textContent=`Bids in: ${inN} of ${P.length}`;
+    $("bChips").innerHTML=P.map(p=>`<span class="chip ${p.bid?"on":""} ${p.bid&&!L.bid[p.id]?"pop":""}"><i>${p.bid?"✓":"…"}</i>${esc(p.name)}</span>`).join("");
+    P.forEach(p=>{ if(p.bid) L.bid[p.id]=1; });
+    if(!ticking) ticking=requestAnimationFrame(tick);
+  }
+  else if(r.phase==="reveal"){
+    const R=j.result;
+    if(changed){ show("vRev"); $("rArt").innerHTML=presentSVG(j.gift.look,{open:true}); if(R.winner&&R.value-R.price>=0) setTimeout(()=>window.snowBurst&&snowBurst($("rCard"),30),300); }
+    $("rK").textContent=`Gift ${r.gi+1} of ${r.total} is…`;
+    $("rName").textContent=R.name; $("rBlurb").textContent=R.blurb;
+    $("rVal").textContent=`${sgn(R.value)} points`; $("rVal").className="vtag"+(R.value<0?" neg":R.value===0?" zero":"");
+    if(!R.winner){ $("rBan").className="banner none"; $("rBanB").textContent="Nobody bid"; $("rBanS").textContent="It goes back under the tree."; }
+    else { const net=R.value-R.price; $("rBan").className="banner"+(net<0?" bad":""); $("rBanB").textContent=`${nameOf(R.winner)} won it for ${R.price}`; $("rBanS").textContent=(net>0?`A steal: ${sgn(net)} overall`:net<0?`Ouch: ${sgn(net)} overall`:"Broke even")+(R.tie?". Tied bid, but they bid first.":"."); }
+    const list=P.map(p=>({p,t:R.tips[p.id],b:R.bids[p.id]})).filter(x=>x.t).sort((a,b)=>(b.b??-1)-(a.b??-1));
+    $("rTold").innerHTML=`<div class="trow head"><span>Player</span><span>Their tip</span><span style="text-align:right">Bid</span></div>`+list.slice(0,10).map(x=>`<div class="trow ${x.p.id===R.winner?"won":""}"><span class="nm">${esc(x.p.name)}</span><span class="tp ${x.t.ok?"t":"f"}">${sgn(x.t.v)} ${x.t.ok?"true":"fake"}</span><span class="bd ${x.b===null||x.b===undefined?"none":""}">${x.b===null||x.b===undefined?"no bid":x.b}</span></div>`).join("");
+    $("rBH").textContent=r.gi>=r.total-1?"Final standings":"Standings";
+    board(j,$("rBoard"),P.length>8?5:8,{moves:true});
+  }
+  else {
+    if(changed){ show("vFinal"); setTimeout(()=>window.snowBurst&&snowBurst($("podium"),50),300); }
+    const R=rows(j);
+    $("podium").innerHTML=[R[1],R[0],R[2]].map((x,i)=>x?`<div class="pod p${[2,1,3][i]}"><div class="nm">${esc(x.p.name)}</div><div class="pt">${x.s.total} points</div><div class="blk">${[2,1,3][i]}</div></div>`:"<div></div>").join("");
+    const A=j.awards||{}, aw=[];
+    if(A.steal&&A.steal.net>0) aw.push(`<div class="award"><span class="ic" aria-hidden="true">🎁</span><span><b>Steal of the night: ${esc(nameOf(A.steal.winner))}</b><span>${esc(A.steal.name)} (${sgn(A.steal.value)}) for just ${A.steal.price}</span></span></div>`);
+    if(A.dud&&A.dud.net<0) aw.push(`<div class="award"><span class="ic" aria-hidden="true">🎄</span><span><b>Stuck with it: ${esc(nameOf(A.dud.winner))}</b><span>Paid ${A.dud.price} for ${esc(A.dud.name.replace(/^A /,"a "))} (${sgn(A.dud.value)})</span></span></div>`);
+    $("awards").innerHTML=aw.join("");
+    board(j,$("fBoard"),10,{gifts:true});
+  }
+  L.key=key;
+}
+
+const qc=new URLSearchParams(location.search).get("code");
+if(qc){ $("codeIn").value=qc.toUpperCase(); start(qc); } else { show("vEntry"); $("codeIn").focus(); }
+}
+</script>
+</body>
+</html>

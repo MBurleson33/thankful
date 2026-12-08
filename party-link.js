@@ -3,15 +3,15 @@
 // shows a slim party bar (host gets "Switch game"), and follows the host to whatever game is picked.
 (function () {
   const KEY = "party-v1";
-  const OKEYS = { chameleon: "chameleon-online-v1", thankful: "thankful-online-v1", gobble: "gobble-online-v1", scribble: "scribble-online-v1", trivia: "trivia-online-v1", insidejob: "insidejob-online-v1" };
-  const NAMES = { chameleon: "Chameleon", thankful: "Who's Thankful For That?", gobble: "Gobble Minds", scribble: "Scribble Telephone", trivia: "Fast Finger Trivia", insidejob: "Inside Job" };
+  const OKEYS = { chameleon: "chameleon-online-v1", thankful: "thankful-online-v1", gobble: "gobble-online-v1", scribble: "scribble-online-v1", trivia: "trivia-online-v1", insidejob: "insidejob-online-v1", elephant: "elephant-online-v1" };
+  const NAMES = { chameleon: "Chameleon", thankful: "Who's Thankful For That?", gobble: "Gobble Minds", scribble: "Scribble Telephone", trivia: "Fast Finger Trivia", insidejob: "Inside Job", elephant: "White Elephant Bluff" };
   const qs = new URLSearchParams(location.search);
   const code = String(qs.get("party") || "").toUpperCase();
   const isTV = document.body.classList.contains("tv");
   const seg = (location.pathname.split("/").filter(Boolean)[0] || "").toLowerCase();
   const game = (!seg || seg === "index.html" || seg === "tv.html") ? "thankful" : seg;
   // where each game's phone page and TV page live (Thankful sits at the site root)
-  const API = { thankful: "/api/room", gobble: "/api/gobble", scribble: "/api/scribble", chameleon: "/api/chameleon", trivia: "/api/trivia", insidejob: "/api/insidejob" };
+  const API = { thankful: "/api/room", gobble: "/api/gobble", scribble: "/api/scribble", chameleon: "/api/chameleon", trivia: "/api/trivia", insidejob: "/api/insidejob", elephant: "/api/elephant" };
   // each game's own Leave buttons; in party mode they leave the whole party instead
   const LEAVE_IDS = ["lLeave", "dLeave", "rLeave", "aLeave", "fLeave", "lbLeave", "leave", "vLeave", "lgLeave"];
   const PHONE = g => g === "thankful" ? "/" : `/${g}/`;
