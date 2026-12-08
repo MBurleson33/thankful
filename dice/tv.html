@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5eee2">
+<title>Dirty Santa Dice · TV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the same printed menu card, scaled for a room. Big and obvious from the couch.
+   IDEA: the party's shared die on the big screen; any phone rolls it.
+   PICTURE: the drawn d12 on the left, the action card on the right, recent rolls below.
+   COLOUR and TYPE: cream linen, cranberry, forest green, soft gold; Fraunces + Figtree.
+   LAYOUT: one composition, nothing scrolls, type sized by viewport. */
+:root{--linen:#f5eee2;--card:#fffcf7;--ink:#2b2420;--muted:#7a6b5d;--line:rgba(43,36,32,.13);
+  --cran:#8e2638;--forest:#2f4a3a;--gold:#b08a3e;--gold-soft:#e6d6b0;--gold-pale:#f6eedb;
+  --serif:"Fraunces",Georgia,serif;--sans:"Figtree",system-ui,sans-serif;--shadow:0 2px 2px rgba(60,40,20,.06),0 30px 60px -34px rgba(60,40,20,.5)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{color:var(--ink);font-family:var(--sans);overflow:hidden;background-color:var(--linen);
+  background-image:repeating-linear-gradient(0deg,rgba(120,90,50,.018) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,90,50,.014) 0 1px,transparent 1px 5px),radial-gradient(90% 70% at 50% 0%,#fbf6ec 0%,transparent 70%)}
+.hidden{display:none!important}
+.stage{height:100vh;display:grid;grid-template-rows:auto 1fr;padding:2.4vw 3.4vw 2.8vw;gap:1.8vw}
+.top{display:flex;align-items:center;justify-content:space-between;gap:2vw;padding-bottom:1.2vw;border-bottom:1px solid var(--gold-soft)}
+.brand{font-family:var(--serif);font-weight:600;font-size:clamp(20px,2vw,36px)}
+.sub{color:var(--muted);font-size:clamp(14px,1.3vw,22px)}
+.entry{display:grid;place-items:center;text-align:center}
+.entry form{background:var(--card);border:1px solid var(--line);border-radius:1.2vw;box-shadow:var(--shadow);padding:3.4vw 4vw;max-width:680px;width:100%}
+.entry h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,3.2vw,54px);margin:0 0 .4em}
+.entry p{color:var(--muted);font-size:clamp(16px,1.3vw,22px);margin:0 0 1.4em;line-height:1.5}
+.entry input{width:100%;font:600 clamp(40px,4.6vw,76px) var(--serif);letter-spacing:.3em;text-align:center;text-transform:uppercase;background:#fff;border:1px solid rgba(43,36,32,.22);border-radius:14px;padding:.15em .3em;outline:none}
+.entry button{margin-top:18px;width:100%;border:0;border-radius:14px;background:var(--forest);color:#fbf6ec;font:600 clamp(18px,1.6vw,26px) var(--sans);padding:.75em;cursor:pointer}
+.entry .err{color:var(--cran);font-weight:600;min-height:1.4em;margin-top:12px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:4vw;align-items:center;min-height:0}
+.die{display:grid;place-items:center;min-height:0}
+.die svg{height:min(62vh,40vw);width:auto;filter:drop-shadow(0 2vw 2.4vw rgba(60,40,20,.3))}
+.rolling svg{animation:tumble .9s cubic-bezier(.3,.6,.35,1)}
+@keyframes tumble{0%{transform:rotate(0) scale(1)}20%{transform:rotate(-140deg) scale(.86) translateY(-6%)}45%{transform:rotate(-300deg) scale(1.06) translateY(-12%)}70%{transform:rotate(-420deg) scale(.95)}85%{transform:rotate(-462deg) scale(1.02)}100%{transform:rotate(-432deg) scale(1)}}
+.right{display:grid;gap:2vw;align-content:center}
+.result{position:relative;background:var(--card);border:1px solid var(--line);border-radius:.6vw;box-shadow:var(--shadow);padding:2.6vw 3vw;text-align:center}
+.result::before{content:"";position:absolute;inset:.7vw;border:1px solid var(--gold);border-radius:.3vw;pointer-events:none}
+.result>*{position:relative}
+.result .k{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:clamp(20px,1.9vw,36px)}
+.result .ic{font-size:clamp(44px,4.6vw,90px);line-height:1;margin:.6vw 0}
+.result .t{font-family:var(--serif);font-weight:600;color:var(--cran);font-size:clamp(40px,4.6vw,90px);line-height:1.04;text-wrap:balance}
+.result .d{font-size:clamp(18px,1.8vw,34px);margin-top:1vw;text-wrap:balance}
+.result.pull{animation:card .6s cubic-bezier(.2,.7,.3,1)}
+@keyframes card{from{opacity:0;transform:translateY(3vh) scale(.98)}}
+.hist{display:flex;flex-wrap:wrap;gap:.7vw;justify-content:center}
+.hist span{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:.25vw 1vw;color:var(--muted);font-size:clamp(14px,1.2vw,22px)}
+.hist b{font-family:var(--serif);color:var(--cran);margin-right:.3em}
+.tip{text-align:center;font-family:var(--serif);font-style:italic;color:var(--muted);font-size:clamp(18px,1.6vw,30px)}
+.fx-burst{position:fixed;z-index:40;pointer-events:none}.fx-burst svg{display:block;width:100%;height:100%}
+@media (max-width:820px){body{overflow:auto}.stage{height:auto}.main{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body class="tv">
+<div class="stage">
+  <div class="top"><div class="brand">Dirty Santa Dice</div><div class="sub" id="sub">Roll from any phone in the party</div></div>
+  <main class="entry" id="vEntry">
+    <form id="entryForm" autocomplete="off">
+      <h1>TV mode</h1>
+      <p>Type the party's 4-letter code. This screen shows every roll big for the room.</p>
+      <input id="codeIn" maxlength="4" placeholder="CODE" autocapitalize="characters" spellcheck="false" aria-label="Party code">
+      <button type="submit">Show the dice</button>
+      <div class="err" id="entryErr"></div>
+    </form>
+  </main>
+  <main class="main hidden" id="vMain">
+    <div class="die" id="die"><svg viewBox="-110 -110 220 220" id="dieSvg" aria-hidden="true"></svg></div>
+    <div class="right">
+      <div class="result" id="result" aria-live="polite"><div class="k" id="rK">Ready when you are</div><div class="ic" id="rIc" aria-hidden="true">🎁</div><div class="t" id="rT">Roll the die</div><div class="d" id="rD">Tap Roll on any phone in the party.</div></div>
+      <div class="hist" id="hist"></div>
+      <div class="tip" id="setLine"></div>
+    </div>
+  </main>
+</div>
+<script src="dice.js"></script>
+<script src="/party-link.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const {SETS,dieSVG,rattle,sparkle,reduce}=window.DICE;
+let code="", J=null, lastSeq=null, poller=null, rolling=false, lock=null;
+const faces=()=>J&&J.room.faces&&J.room.faces.length===12?J.room.faces:SETS[J&&J.room.set in SETS?J.room.set:"dirty"].faces;
+const setName=()=>J&&J.room.faces?"The host's own actions":(SETS[J&&J.room.set]||SETS.dirty).name;
+const drawDie=n=>{ $("dieSvg").innerHTML=dieSVG(n); };
+async function wake(){ try{ if("wakeLock" in navigator) lock=await navigator.wakeLock.request("screen"); }catch(e){} }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&code) wake(); });
+$("codeIn").addEventListener("input",e=>{ e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,""); });
+$("entryForm").addEventListener("submit",e=>{ e.preventDefault(); start($("codeIn").value.trim()); });
+async function fetchRoom(){
+  const r=await fetch(`/api/dice?code=${encodeURIComponent(code)}`,{cache:"no-store"});
+  const j=await r.json().catch(()=>({error:"The game server didn't answer."}));
+  if(!r.ok){ const e=new Error(j.error||"Something went wrong."); e.status=r.status; throw e; }
+  return j;
+}
+async function start(c){
+  c=(c||"").toUpperCase();
+  if(!/^[A-Z]{4}$/.test(c)){ $("entryErr").textContent="Type the 4-letter code from the host's phone."; return; }
+  code=c; $("entryErr").textContent="";
+  for(let i=0;i<40;i++){
+    try{ const j=await fetchRoom(); $("vEntry").classList.add("hidden"); $("vMain").classList.remove("hidden"); render(j); clearInterval(poller); poller=setInterval(poll,1200); wake(); return; }
+    catch(e){ if(e.status===404&&window.PARTY){ $("entryErr").textContent="Waiting for the host to open the dice…"; await new Promise(r=>setTimeout(r,1500)); continue; } $("entryErr").textContent=e.message; code=""; return; }
+  }
+}
+async function poll(){ try{ render(await fetchRoom()); }catch(e){ if(e.status===404){ clearInterval(poller); $("vMain").classList.add("hidden"); $("vEntry").classList.remove("hidden"); $("entryErr").textContent="That dice room closed. Type a new code."; } } }
+function show(n,by){
+  const [e,t,d]=faces()[n-1]||["🎁","",""];
+  drawDie(n); $("rK").textContent=`${by} rolled a ${n}`; $("rIc").textContent=e||"🎁"; $("rT").textContent=t; $("rD").textContent=d||"";
+}
+function render(j){
+  J=j; const r=j.room, seq=r.roll?r.roll.seq:0;
+  $("setLine").textContent=`Using: ${setName()} · Tap Roll on any phone`;
+  $("hist").innerHTML=(r.hist||[]).map(h=>`<span><b>${h.n}</b>${esc(h.by)}: ${esc((faces()[h.n-1]||[])[1]||"")}</span>`).join("");
+  if(lastSeq===null){ lastSeq=seq; if(r.roll) show(r.roll.n,r.roll.byName); else drawDie(12); return; }
+  if(seq===lastSeq) return;
+  lastSeq=seq;
+  if(!r.roll){ drawDie(12); $("rK").textContent="Ready when you are"; $("rIc").textContent="🎁"; $("rT").textContent="Roll the die"; $("rD").textContent=`Now using ${setName()}.`; return; }
+  rolling=true; const n=r.roll.n, by=r.roll.byName;
+  const die=$("die"); die.classList.remove("rolling"); void die.offsetWidth; die.classList.add("rolling"); rattle(true);
+  $("rK").textContent=`${by} is rolling…`; $("rIc").textContent="🎲"; $("rT").textContent="…"; $("rD").textContent="";
+  let i=0; const flick=setInterval(()=>{ drawDie((n+i*5)%12+1); i++; },reduce?400:75);
+  setTimeout(()=>{ clearInterval(flick); show(n,by); const res=$("result"); res.classList.remove("pull"); void res.offsetWidth; res.classList.add("pull"); die.classList.remove("rolling"); rolling=false; sparkle(res); },reduce?500:950);
+}
+drawDie(12);
+const qc=new URLSearchParams(location.search).get("code");
+if(qc){ $("codeIn").value=qc.toUpperCase(); start(qc); } else $("codeIn").focus();
+}
+</script>
+</body>
+</html>

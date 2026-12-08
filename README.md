@@ -37,3 +37,7 @@ At `/elephant/` (TV mode at `/elephant/tv.html`), using `api/elephant.js`. A Chr
 ## Naughty or Nice
 
 At `/naughty/` (TV mode at `/naughty/tv.html`), using `api/naughty.js`. Each round the host reveals a Christmas confession ("I've re-gifted a present"). Everyone secretly taps Naughty (done it) or Nice (never), and guesses how many in the room said Naughty. Exact guess: 3 points; off by one: 1 point. Answers are anonymous: only the total and a tally of guesses are ever shown, and the host can't close a round early with fewer than 3 answers in, so nobody's answer is given away. Before anyone answers, the host can skip a confession or write their own. 6-12 rounds; the 60 confessions live in `api/_naughty-prompts.js`. 3+ players, works with party mode.
+
+## Dirty Santa Dice
+
+At `/dice/` (TV mode at `/dice/tv.html`), using `api/dice.js`. A shared 12-sided die for an in-person white elephant / Dirty Santa exchange. In party mode anyone can tap Roll; the server picks the number and every phone and the TV show the same tumble and action card, with who rolled. The host picks the actions (Dirty Santa, Kind Santa, Total Chaos, or their own 12 sides); everyone can mute their own rattle sound. Opened without a party, it works as a single-device die. The sets and the die drawing live in `dice/dice.js`. A standalone copy also lives on the Game Night menu site (`MBurleson33/games`, `/dice/`).
