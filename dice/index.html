@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5eee2">
+<title>Dirty Santa Dice</title>
+<meta name="description" content="A 12-sided die for white elephant and Dirty Santa gift exchanges. Roll it to see what to do: steal, swap, pass, open and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the Game Night menu card, dressed for a gift exchange. Big, obvious, a little mischievous.
+   IDEA: one 12-sided die everyone can see. Roll it, and the card underneath says what to do.
+   PICTURE: a drawn dodecahedron in cranberry and gold that tumbles, then a place card with the action.
+   COLOUR and TYPE: cream linen, cranberry, forest green, soft gold; Fraunces + Figtree.
+   LAYOUT: one centred column on phones; die and card side by side on a TV or laptop. */
+:root{--linen:#f5eee2;--card:#fffcf7;--ink:#2b2420;--muted:#7a6b5d;--line:rgba(43,36,32,.13);
+  --cran:#8e2638;--cran-2:#a8344a;--forest:#2f4a3a;--forest-2:#3b5c49;--gold:#b08a3e;--gold-soft:#e6d6b0;--gold-pale:#f6eedb;
+  --serif:"Fraunces",Georgia,serif;--sans:"Figtree",system-ui,sans-serif;
+  --shadow:0 1px 1px rgba(60,40,20,.06),0 18px 36px -22px rgba(60,40,20,.5)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0}
+body{min-height:100vh;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;background-color:var(--linen);
+  background-image:repeating-linear-gradient(0deg,rgba(120,90,50,.018) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,90,50,.014) 0 1px,transparent 1px 5px),radial-gradient(120% 60% at 50% 0%,#fbf6ec 0%,transparent 70%);
+  padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 30px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--forest);outline-offset:3px}
+.hidden{display:none!important}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.top a.back{color:var(--forest);font-weight:600;text-decoration:none;font-size:15px}
+.top .sp{flex:1}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px;cursor:pointer;box-shadow:0 1px 2px rgba(60,40,20,.08)}
+h1{margin:6px 0 0;text-align:center;font-family:var(--serif);font-weight:600;font-variation-settings:"opsz" 144;font-size:clamp(34px,7vw,56px);line-height:1.02}
+.hello{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-style:italic;font-size:19px;color:var(--cran);margin:8px auto 18px;max-width:460px}
+.hello::before,.hello::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold) 30%,var(--gold) 70%,transparent)}
+
+.stage{display:grid;gap:18px;justify-items:center}
+@media (min-width:900px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:40px;margin-top:10px}}
+.dieBtn{border:0;background:none;padding:0;cursor:pointer;display:block;width:min(300px,72vw);aspect-ratio:1;position:relative}
+@media (min-width:900px){.dieBtn{width:min(420px,38vw)}}
+.dieBtn svg{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 22px rgba(60,40,20,.28))}
+.dieBtn .shadow{position:absolute;left:18%;right:18%;bottom:-2%;height:8%;border-radius:50%;background:rgba(60,40,20,.18);filter:blur(4px);z-index:-1}
+.rolling svg{animation:tumble .9s cubic-bezier(.3,.6,.35,1)}
+@keyframes tumble{0%{transform:rotate(0) scale(1)}20%{transform:rotate(-140deg) scale(.86) translateY(-6%)}45%{transform:rotate(-300deg) scale(1.06) translateY(-12%)}70%{transform:rotate(-420deg) scale(.95)}85%{transform:rotate(-462deg) scale(1.02)}100%{transform:rotate(-432deg) scale(1)}}
+.idle svg{animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3%)}}
+.hint{text-align:center;color:var(--muted);font-size:14px;margin:4px 0 0}
+
+.right{width:100%;max-width:520px;display:grid;gap:14px}
+.result{position:relative;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 1px rgba(60,40,20,.08),0 24px 44px -24px rgba(60,40,20,.55);padding:26px 24px 26px;text-align:center;min-height:200px;display:flex;flex-direction:column;justify-content:center}
+.result::before{content:"";position:absolute;inset:8px;border:1px solid var(--gold);border-radius:4px;pointer-events:none}
+.result>*{position:relative}
+.result .k{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:16px}
+.result .ic{font-size:42px;line-height:1;margin:6px 0 4px}
+.result .t{font-family:var(--serif);font-weight:600;font-size:clamp(30px,7.4vw,46px);line-height:1.06;color:var(--cran);text-wrap:balance;overflow-wrap:anywhere}
+.result .d{color:var(--ink);font-size:clamp(16px,3.8vw,20px);margin:10px auto 0;max-width:30ch;text-wrap:balance}
+.result.pull{animation:card .5s cubic-bezier(.2,.7,.3,1)}
+.result.wait .t{color:var(--ink)}
+@keyframes card{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.roll{display:block;width:100%;border:0;border-radius:14px;background:var(--cran);color:#fbf6ec;font:600 20px var(--sans);padding:17px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.18),0 12px 22px -14px rgba(60,40,20,.7)}
+.roll:active{transform:translateY(2px)}
+.roll:disabled{opacity:.6}
+.hist{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:30px}
+.hist span{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--muted);white-space:nowrap}
+.hist span b{font-family:var(--serif);color:var(--cran);margin-right:4px}
+.setline{text-align:center;color:var(--muted);font-size:14px}
+
+/* faces list */
+.faces{margin:34px auto 0;max-width:760px}
+.faces h2{font-family:var(--serif);font-weight:600;font-size:22px;margin:0 0 10px;text-align:center}
+.flist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+@media (min-width:700px){.flist{grid-template-columns:1fr 1fr}}
+.flist li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.flist .n{width:30px;height:30px;flex:none;border-radius:50%;background:var(--gold-pale);border:1px solid var(--gold-soft);display:grid;place-items:center;font-family:var(--serif);font-weight:600;color:var(--cran)}
+.flist .e{font-size:20px;flex:none}
+.flist b{display:block;font-size:15px;line-height:1.25}
+.flist span.dd{display:block;font-size:13px;color:var(--muted);line-height:1.3}
+.flist li.hit{border-color:var(--cran);box-shadow:0 0 0 2px var(--cran)}
+
+/* dialogs */
+.scrim{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(43,36,32,.45);backdrop-filter:blur(2px);padding:16px 16px calc(env(safe-area-inset-bottom) + 16px)}
+.scrim.open{display:flex}
+@media (min-width:700px){.scrim{align-items:center}}
+.dialog{position:relative;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px 20px;animation:rise .25s ease-out}
+.dialog h3{margin:0 0 6px;font-family:var(--serif);font-weight:600;font-size:25px}
+.dialog p{margin:0 0 14px;color:var(--muted)}
+.btn{display:block;width:100%;border:1px solid transparent;border-radius:12px;padding:14px 18px;font-weight:600;font-size:16px;cursor:pointer;margin-top:10px}
+.btn-go{background:var(--forest);color:#fbf6ec}.btn-hot{background:var(--cran);color:#fbf6ec}
+.btn-quiet{background:transparent;border-color:var(--line);font-weight:500}
+@keyframes rise{from{transform:translateY(24px);opacity:0}}
+.sets{display:grid;gap:8px;margin-bottom:16px}
+.set{text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;padding:11px 14px;cursor:pointer}
+.set b{display:block;font-family:var(--serif);font-size:18px}
+.set span{font-size:14px;color:var(--muted)}
+.set.sel{border-color:var(--forest);box-shadow:0 0 0 2px var(--forest)}
+.lbl{display:block;font-weight:600;font-size:15px;margin:4px 0 8px}
+.edit{display:grid;gap:8px}
+.edit .r{display:grid;grid-template-columns:28px 46px minmax(0,1fr);gap:8px;align-items:center}
+.edit .r .n{font-family:var(--serif);font-weight:600;color:var(--cran);text-align:center}
+.edit input{width:100%;background:#fff;border:1px solid rgba(43,36,32,.22);border-radius:10px;padding:10px 10px;font-size:16px;outline:none}
+.edit input.em{text-align:center;padding:10px 4px}
+.edit input:focus{border-color:var(--forest);box-shadow:0 0 0 3px rgba(47,74,58,.15)}
+.toggle{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-weight:600;cursor:pointer}
+.toggle input{width:22px;height:22px;accent-color:var(--forest)}
+.who{color:var(--muted);font-size:15px;text-align:center;margin:-4px 0 0}.who b{color:var(--ink)}
+.lbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--muted)}
+.lbar b{font-family:var(--serif);color:var(--cran);letter-spacing:.12em;font-size:18px}
+.fx-burst{position:fixed;z-index:40;pointer-events:none}.fx-burst svg{display:block;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){.rolling svg,.idle svg,.result.pull,.dialog{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" id="back" href="https://mburleson33.github.io/games/">‹ Game Night menu</a><span class="sp"></span><button class="chip" id="setBtn" type="button" aria-haspopup="dialog">Change the actions</button></div>
+  <h1>Dirty Santa Dice</h1>
+  <div class="hello">Roll to see what happens</div>
+
+  <div class="stage">
+    <div>
+      <button class="dieBtn idle" id="die" type="button" aria-label="Roll the die"><span class="shadow" aria-hidden="true"></span><svg viewBox="-110 -110 220 220" id="dieSvg" aria-hidden="true"></svg></button>
+      <p class="hint">Tap the die, or press the space bar</p>
+    </div>
+    <div class="right">
+      <div class="result wait" id="result" aria-live="polite"><div class="k" id="rK">Ready when you are</div><div class="ic" id="rIc" aria-hidden="true">🎁</div><div class="t" id="rT">Roll the die</div><div class="d" id="rD">Whoever's turn it is rolls, then does what the die says.</div></div>
+      <button class="roll" id="rollBtn" type="button">Roll the die</button>
+      <div class="hist" id="hist" aria-label="Recent rolls"></div>
+      <div class="setline" id="setLine"></div>
+      <div class="lbar hidden" id="lbar"><span id="lbarT">Every phone in the party sees each roll</span><span id="lbarN"></span></div>
+    </div>
+  </div>
+
+  <section class="faces">
+    <h2>What's on the die</h2>
+    <ul class="flist" id="flist"></ul>
+  </section>
+</div>
+
+<div class="scrim" id="setScrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="setT">
+  <h3 id="setT">Change the actions</h3>
+  <p id="setP">Pick a ready-made set, or write your own. Changes save on this device.</p>
+  <div class="sets" id="sets"></div>
+  <span class="lbl">The 12 sides</span>
+  <div class="edit" id="edit"></div>
+  <label class="toggle"><input type="checkbox" id="sound" checked> Play a rattle sound when rolling</label>
+  <button class="btn btn-go" id="setSave" type="button">Save</button>
+  <button class="btn btn-quiet" id="setCancel" type="button">Cancel</button>
+</div></div>
+
+<div class="scrim" id="cScrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="cT"><h3 id="cT"></h3><p id="cP"></p><div id="cB"></div></div></div>
+
+<script src="dice.js"></script>
+<script src="/party-link.js"></script>
+<script src="/invite.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const {SETS,dieSVG,rattle,sparkle,reduce}=window.DICE;
+const drawDie=n=>{ $("dieSvg").innerHTML=dieSVG(n); };
+
+// Local settings (sound, and the actions when playing on one device without a party)
+const KEY="santa-dice-v1";
+let S={set:"dirty",faces:null,sound:true,hist:[]};
+try{ Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
+
+// Party mode: one shared die. Anyone can roll; every phone and the TV see the same roll.
+const ONLINE=!!(window.PARTY&&!window.PARTY.tv);
+const OKEY="dice-online-v1";
+let O={pid:"",name:"",code:""}, V=null, lastSeq=null, poller=null, fails=0;
+const isHost=()=>ONLINE?(V&&V.room.hostId===O.pid):true;
+const curSet=()=>ONLINE?(V?V.room.set:"dirty"):S.set;
+const curFaces=()=>ONLINE?(V&&V.room.faces?V.room.faces:null):S.faces;
+const faces=()=>{ const f=curFaces(); return f&&f.length===12?f:SETS[curSet() in SETS?curSet():"dirty"].faces; };
+const setName=()=>curFaces()?(ONLINE?"The host's own actions":"Your own actions"):SETS[curSet()]?SETS[curSet()].name:"Dirty Santa";
+
+// ---------- rolling: the animation is the same whether the number came from this phone or the server
+let rolling=false;
+function animate(n,by){
+  rolling=true;
+  const F=faces();
+  $("rollBtn").disabled=true; $("rollBtn").textContent="Rolling…";
+  const die=$("die"); die.classList.remove("idle","rolling"); void die.offsetWidth; die.classList.add("rolling");
+  rattle(S.sound!==false);
+  if(navigator.vibrate) try{ navigator.vibrate([20,40,20,40,30]); }catch(e){}
+  const res=$("result"); res.classList.remove("wait"); $("rK").textContent=by?`${by} is rolling…`:"Rolling…"; $("rIc").textContent="🎲"; $("rT").textContent="…"; $("rD").textContent="";
+  let i=0; const flick=setInterval(()=>{ drawDie((n+i*5)%12+1); i++; },reduce?400:75);
+  setTimeout(()=>{
+    clearInterval(flick); showResult(n,by);
+    res.classList.remove("pull"); void res.offsetWidth; res.classList.add("pull");
+    die.classList.remove("rolling"); die.classList.add("idle");
+    $("rollBtn").disabled=false; $("rollBtn").textContent="Roll again"; rolling=false;
+    sparkle(res);
+  },reduce?500:950);
+}
+function showResult(n,by){
+  const [e,t,d]=faces()[n-1]||["🎁","",""];
+  drawDie(n); $("result").classList.remove("wait");
+  $("rK").textContent=by?`${by} rolled a ${n}`:`You rolled a ${n}`; $("rIc").textContent=e||"🎁"; $("rT").textContent=t; $("rD").textContent=d||"";
+  paintList(n);
+}
+async function roll(){
+  if(rolling) return;
+  if(!ONLINE){
+    let n; try{ const a=new Uint32Array(1); crypto.getRandomValues(a); n=a[0]%12+1; }catch(e){ n=Math.floor(Math.random()*12)+1; }
+    animate(n,""); S.hist=[{n,t:faces()[n-1][1]},...(S.hist||[])].slice(0,8); save(); setTimeout(paintHist,reduce?500:950); return;
+  }
+  $("rollBtn").disabled=true;
+  try{ const j=await call("POST",{action:"roll",pid:O.pid,code:O.code}); apply(j); }
+  catch(e){ ask("That didn't go through",e.message,[{label:"OK"}]); }
+  if(!rolling) $("rollBtn").disabled=false;
+}
+$("die").onclick=roll; $("rollBtn").onclick=roll;
+document.addEventListener("keydown",e=>{
+  if(document.querySelector(".scrim.open")) return;
+  if((e.key===" "||e.key==="Enter")&&!["INPUT","BUTTON","SELECT","A"].includes(document.activeElement.tagName)){ e.preventDefault(); roll(); }
+});
+
+function paintHist(){
+  const H=ONLINE?(V?V.room.hist:[]):(S.hist||[]);
+  $("hist").innerHTML=H.map(h=>`<span><b>${h.n}</b>${esc(ONLINE?`${h.by}: ${(faces()[h.n-1]||[])[1]||""}`:h.t)}</span>`).join("");
+}
+function paintList(hit){
+  $("flist").innerHTML=faces().map((f,i)=>`<li class="${i+1===hit?"hit":""}"><span class="n">${i+1}</span><span class="e" aria-hidden="true">${esc(f[0]||"")}</span><span><b>${esc(f[1])}</b>${f[2]?`<span class="dd">${esc(f[2])}</span>`:""}</span></li>`).join("");
+  $("setLine").textContent=`Using: ${setName()}`;
+}
+
+// ---------- custom confirm dialog (no browser pop-ups)
+function ask(title,text,buttons){
+  $("cT").textContent=title; $("cP").textContent=text;
+  $("cB").innerHTML=buttons.map((b,i)=>`<button class="btn ${b.cls||"btn-go"}" data-i="${i}" type="button">${esc(b.label)}</button>`).join("");
+  $("cB").querySelectorAll("button").forEach(el=>el.onclick=()=>{ $("cScrim").classList.remove("open"); const f=buttons[+el.dataset.i].go; if(f) f(); });
+  $("cScrim").classList.add("open"); $("cB").querySelector("button").focus();
+}
+
+// ---------- settings (in a party, only the host changes the actions; everyone can mute their own sound)
+let draftSet="dirty", draftFaces=[];
+function paintSets(){
+  $("sets").innerHTML=Object.entries(SETS).map(([id,s])=>`<button class="set ${draftSet===id?"sel":""}" type="button" data-s="${id}"><b>${esc(s.name)}</b><span>${esc(s.blurb)}</span></button>`).join("")+`<button class="set ${draftSet==="own"?"sel":""}" type="button" data-s="own"><b>My own</b><span>Edit any of the 12 sides below.</span></button>`;
+  $("sets").querySelectorAll(".set").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.s;
+    if(id!=="own"){ draftSet=id; draftFaces=SETS[id].faces.map(f=>f.slice()); paintEdit(); } else draftSet="own";
+    paintSets();
+  });
+}
+function paintEdit(){
+  $("edit").innerHTML=draftFaces.map((f,i)=>`<div class="r"><span class="n">${i+1}</span><input class="em" data-i="${i}" data-k="0" maxlength="4" value="${esc(f[0]||"")}" aria-label="Side ${i+1} emoji"><input data-i="${i}" data-k="1" maxlength="40" value="${esc(f[1]||"")}" aria-label="Side ${i+1} action"></div>`).join("");
+  $("edit").querySelectorAll("input").forEach(inp=>inp.oninput=()=>{
+    const i=+inp.dataset.i, k=+inp.dataset.k; draftFaces[i][k]=inp.value;
+    if(k===1) draftFaces[i][2]="";
+    if(draftSet!=="own"){ draftSet="own"; paintSets(); }
+  });
+}
+$("setBtn").onclick=()=>{
+  const host=isHost();
+  draftSet=curFaces()?"own":curSet(); draftFaces=faces().map(f=>f.slice());
+  $("sound").checked=S.sound!==false;
+  ["sets","edit"].forEach(id=>$(id).classList.toggle("hidden",!host));
+  document.querySelector("#setScrim .lbl").classList.toggle("hidden",!host);
+  $("setT").textContent=host?"Change the actions":"Dice settings";
+  $("setP").textContent=!ONLINE?"Pick a ready-made set, or write your own. Changes save on this device.":host?"Pick a ready-made set, or write your own. Every phone in the party switches to it.":"The host picks what's on the die. You can turn the rattle sound on or off for your phone.";
+  if(host){ paintSets(); paintEdit(); }
+  $("setScrim").classList.add("open"); $("setSave").focus();
+};
+const closeSet=()=>$("setScrim").classList.remove("open");
+$("setCancel").onclick=closeSet;
+$("setSave").onclick=async()=>{
+  S.sound=$("sound").checked; save();
+  if(!isHost()){ closeSet(); return; }
+  const blank=draftFaces.findIndex(f=>!String(f[1]||"").trim());
+  if(blank>=0){ ask("Fill in every side",`Side ${blank+1} doesn't have an action yet.`,[{label:"OK"}]); return; }
+  const own=draftFaces.map(f=>[String(f[0]||"").trim(),String(f[1]).trim(),String(f[2]||"").trim()]);
+  if(ONLINE){
+    try{ const j=await call("POST",Object.assign({action:"settings",pid:O.pid,code:O.code},draftSet==="own"?{faces:own}:{set:draftSet})); apply(j); }
+    catch(e){ ask("That didn't save",e.message,[{label:"OK"}]); return; }
+  } else {
+    if(draftSet==="own") S.faces=own; else { S.set=draftSet; S.faces=null; }
+    S.hist=[]; save();
+  }
+  closeSet(); paintHist(); paintList(); resetCard();
+};
+function resetCard(){ $("rK").textContent="Ready when you are"; $("rIc").textContent="🎁"; $("rT").textContent="Roll the die"; $("rD").textContent=`Using ${setName()}.`; $("result").classList.add("wait"); }
+["setScrim","cScrim"].forEach(id=>$(id).addEventListener("click",e=>{ if(e.target===$(id)) $(id).classList.remove("open"); }));
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ $("setScrim").classList.remove("open"); $("cScrim").classList.remove("open"); } });
+
+// ---------- party connection
+async function call(method,body){
+  const r=await fetch(method==="GET"?`/api/dice?code=${encodeURIComponent(O.code)}`:"/api/dice", method==="GET"?{cache:"no-store"}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({error:"The game server didn't answer."}));
+  if(!r.ok){ const e=new Error(j.error||"Something went wrong."); e.status=r.status; throw e; }
+  return j;
+}
+let lastSettings="";
+function apply(j){
+  V=j; const r=j.room;
+  const sk=JSON.stringify([r.set,r.faces]);
+  if(sk!==lastSettings){ const first=!lastSettings; lastSettings=sk; paintList(); if(!first&&!rolling) resetCard(); }
+  $("setBtn").textContent=isHost()?"Change the actions":"Dice settings";
+  $("lbar").classList.remove("hidden"); $("lbarN").textContent=`${j.players.length} in the party`;
+  const seq=r.roll?r.roll.seq:0;
+  if(lastSeq===null){ lastSeq=seq; if(r.roll) showResult(r.roll.n,r.roll.byName); }
+  else if(seq!==lastSeq){ lastSeq=seq; if(r.roll){ const me=r.roll.by===O.pid; animate(r.roll.n,me?"":r.roll.byName); } }
+  setTimeout(paintHist,rolling?(reduce?500:950):0);
+}
+async function poll(){
+  try{ const j=await call("GET"); fails=0; apply(j); }
+  catch(e){ if(e.status===404){ clearInterval(poller); $("lbarT").textContent="This dice room closed."; } }
+}
+async function partyStart(){
+  O.pid=PARTY.pid; O.name=PARTY.name;
+  try{ localStorage.setItem(OKEY,JSON.stringify({pid:O.pid,name:O.name,code:""})); }catch(e){}
+  $("lbar").classList.remove("hidden"); $("lbarT").textContent="Joining the party…";
+  for(let i=0;i<60;i++){
+    try{
+      const j=PARTY.host?await call("POST",{action:"create",pid:O.pid,name:O.name,want:PARTY.code}):await call("POST",{action:"join",pid:O.pid,code:PARTY.code,name:O.name});
+      O.code=j.room.code; $("lbarT").textContent="Every phone in the party sees each roll"; apply(j); poller=setInterval(poll,1200); return;
+    }catch(e){ if(e.status===404){ $("lbarT").textContent="Waiting for the host to open the dice…"; await new Promise(r=>setTimeout(r,1500)); continue; } $("lbarT").textContent=e.message; return; }
+  }
+}
+
+// keep the screen awake on a phone in the middle of the table
+let lock=null; const wake=async()=>{ try{ if("wakeLock" in navigator) lock=await navigator.wakeLock.request("screen"); }catch(e){} };
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") wake(); }); wake();
+
+drawDie(12); paintHist(); paintList();
+if(ONLINE) partyStart();
+}
+</script>
+</body>
+</html>
