@@ -41,3 +41,7 @@ At `/naughty/` (TV mode at `/naughty/tv.html`), using `api/naughty.js`. Each rou
 ## Dirty Santa Dice
 
 At `/dice/` (TV mode at `/dice/tv.html`), using `api/dice.js`. A shared 12-sided die for an in-person white elephant / Dirty Santa exchange. In party mode anyone can tap Roll; the server picks the number and every phone and the TV show the same tumble and action card, with who rolled. The host picks the actions (Dirty Santa, Kind Santa, Total Chaos, or their own 12 sides); everyone can mute their own rattle sound. Opened without a party, it works as a single-device die. The sets and the die drawing live in `dice/dice.js`. A standalone copy also lives on the Game Night menu site (`MBurleson33/games`, `/dice/`).
+
+## Higher or Lower
+
+At `/higher/` (TV mode at `/higher/tv.html`), using `api/higher.js`. A Bible fact and its number are showing (the card to beat). A new fact comes up with its number hidden, and everyone taps Higher or Lower on their phone. Right calls score 500-1,000 points by speed, plus the same streak bonus as trivia. After the reveal (number, verse and how the room voted), the new fact becomes the next card to beat, so facts chain round to round; neighbors never tie. The host picks categories (Old Testament, New Testament, Books & chapters), 10/15/20 rounds and 10-20 seconds per round. The ~100 facts live server-side in `api/_higher-facts.js`, so hidden numbers never reach phones early; a room won't repeat facts across games. 2+ players, works with party mode.
