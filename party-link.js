@@ -55,7 +55,7 @@
   bar.className = "pbar" + (isTV ? " tvbar" : "");
   bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Party");
   if (isTV) bar.innerHTML = `<span>Party <b>${code}</b></span><span class="pwho">Playing ${NAMES[game]}</span>`;
-  else if (window.PARTY.host) bar.innerHTML = `<span>Party <b>${code}</b></span><span class="pwho">You're the host</span><button type="button" id="pSwitch">Switch game</button><button type="button" class="pq" id="pLeave">End</button>`;
+  else if (window.PARTY.host) bar.innerHTML = `<span>Party <b>${code}</b></span><span class="pwho">You're the host</span><button type="button" id="pNext" hidden>Next</button><button type="button" id="pSwitch">Switch</button><button type="button" class="pq" id="pLeave">End</button>`;
   else bar.innerHTML = `<span>Party <b>${code}</b></span><span class="pwho">The host picks the games</span><button type="button" class="pq" id="pLeave">Leave</button>`;
   const wrap = document.querySelector(".wrap");
   if (!isTV && wrap) wrap.parentNode.insertBefore(bar, wrap); else document.body.appendChild(bar);
@@ -77,25 +77,30 @@
     };
   }
 
+  const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => {});
   // ---------- leaving (guests) and ending (host)
   if (!isTV) {
     const host = window.PARTY.host;
     const ls = document.createElement("div");
     ls.className = "pscrim";
     ls.innerHTML = host
-      ? `<div class="pdlg" role="dialog" aria-modal="true" aria-labelledby="pLT"><h2 id="pLT">End the game night?</h2><p>Everyone's phone goes back to the start screen, and party ${code} closes. You can host a new one anytime.</p><button class="b hot" type="button" id="pLYes">End it for everyone</button><button class="b q" type="button" id="pLNo">Keep playing</button></div>`
+      ? `<div class="pdlg" role="dialog" aria-modal="true" aria-labelledby="pLT"><h2 id="pLT">Wrap up the game night?</h2><p>Show the winners on every phone and the TV, or close party ${code} right away.</p><button class="b go" type="button" id="pLWin">Show the winners</button><button class="b hot" type="button" id="pLYes">Close without winners</button><button class="b q" type="button" id="pLNo">Keep playing</button></div>`
       : `<div class="pdlg" role="dialog" aria-modal="true" aria-labelledby="pLT"><h2 id="pLT">Leave the game night?</h2><p>Your phone stops following party ${code}. You can rejoin anytime with the code.</p><button class="b hot" type="button" id="pLYes">Leave</button><button class="b q" type="button" id="pLNo">Stay</button></div>`;
     document.body.appendChild(ls);
     const open = () => { ls.classList.add("open"); document.getElementById("pLYes").focus(); };
     document.getElementById("pLeave").onclick = open;
     document.getElementById("pLNo").onclick = () => ls.classList.remove("open");
+    if (host) document.getElementById("pLWin").onclick = async () => {
+      document.getElementById("pLWin").textContent = "Adding up the scores…";
+      await post("/api/party", { action: "finish", pid: me.pid, code });
+      location.href = `/party/?code=${code}`;
+    };
     ls.addEventListener("click", e => { if (e.target === ls) ls.classList.remove("open"); });
     // the game's own Leave buttons would only leave the game and get pulled back in, so route them here
     document.addEventListener("click", e => {
       const b = e.target.closest && e.target.closest("button");
       if (b && LEAVE_IDS.includes(b.id)) { e.preventDefault(); e.stopImmediatePropagation(); open(); }
     }, true);
-    const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => {});
     document.getElementById("pLYes").onclick = async () => {
       document.getElementById("pLYes").textContent = host ? "Ending…" : "Leaving…";
       if (host) await post("/api/party", { action: "end", pid: me.pid, code });
@@ -104,6 +109,14 @@
     };
   }
 
+  if (!isTV && window.PARTY.host) {
+    const nb = document.getElementById("pNext");
+    nb.onclick = async () => {
+      nb.textContent = "Starting…";
+      await post("/api/party", { action: "game", next: true, pid: me.pid, code });
+      const g = nb.dataset.g; location.href = `${PHONE(g)}?party=${code}`;
+    };
+  }
   // ---------- follow the host
   async function check() {
     try {
@@ -111,6 +124,8 @@
       if (r.status === 404) { if (isTV) location.href = "/party/tv.html"; else { forget(); location.href = "/party/?ended=1"; } return; }
       if (!r.ok) return;
       const j = await r.json();
+      const nb = document.getElementById("pNext");
+      if (nb) { const n = (j.room.queue || [])[0]; nb.hidden = !n; if (n) { nb.textContent = `Next: ${NAMES[n] || n}`; nb.dataset.g = n; } }
       if (!isTV && !j.players.some(p => p.id === me.pid)) { location.href = `/party/?code=${code}`; return; }
       const g = j.room.game || "";
       if (g === game) return;
@@ -119,5 +134,5 @@
       else location.href = `${PHONE(g)}?party=${code}`;
     } catch (e) {}
   }
-  setInterval(check, 2500);
+  setInterval(check, 2500); setTimeout(check, 300);
 })();
