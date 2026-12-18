@@ -11,7 +11,7 @@
   },
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#f5eee2",
+    "backgroundColor": "#1f1660",
     "limitsNavigationsToAppBoundDomains": false,
     "scheme": "Game Night"
   },
@@ -19,17 +19,17 @@
     "SplashScreen": {
       "launchShowDuration": 1000,
       "launchAutoHide": true,
-      "backgroundColor": "#f5eee2",
+      "backgroundColor": "#1f1660",
       "showSpinner": false
     },
     "StatusBar": {
-      "style": "LIGHT",
-      "backgroundColor": "#f5eee2",
+      "style": "DARK",
+      "backgroundColor": "#1f1660",
       "overlaysWebView": true
     }
   },
   "android": {
-    "backgroundColor": "#f5eee2",
+    "backgroundColor": "#1f1660",
     "allowMixedContent": false
   }
 }

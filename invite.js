@@ -10,23 +10,23 @@
 
   const css = document.createElement("style");
   css.textContent = `
-  .inv{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(43,36,32,.18);background:#fffcf7;color:#2b2420;border-radius:999px;padding:7px 12px;font:600 14px Figtree,system-ui,sans-serif;cursor:pointer;min-height:36px;box-shadow:0 1px 2px rgba(60,40,20,.08)}
+  .inv{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(43,36,32,.18);background:#fffcf7;color:#2b2420;border-radius:999px;padding:7px 12px;font:600 14px Nunito,system-ui,sans-serif;cursor:pointer;min-height:36px;box-shadow:0 1px 2px rgba(60,40,20,.08)}
   .inv[hidden]{display:none!important}
   .bar .inv{margin-left:auto;margin-right:8px}
   .inv svg{width:16px!important;height:16px;margin:0!important;flex:none}
   .hero .inv + svg{margin-left:0!important}
   .iscrim{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(43,36,32,.5);padding:16px}
   .iscrim.open{display:flex}
-  .idlg{position:relative;width:100%;max-width:400px;background:#fffcf7;border:1px solid rgba(43,36,32,.13);border-radius:18px;padding:24px 20px 18px;text-align:center;box-shadow:0 18px 36px -22px rgba(60,40,20,.5);font-family:Figtree,system-ui,sans-serif;color:#2b2420}
+  .idlg{position:relative;width:100%;max-width:400px;background:#fffcf7;border:1px solid rgba(43,36,32,.13);border-radius:18px;padding:24px 20px 18px;text-align:center;box-shadow:0 18px 36px -22px rgba(60,40,20,.5);font-family:Nunito,system-ui,sans-serif;color:#2b2420}
   .idlg::after{content:"";position:absolute;inset:6px;border:1px solid #e6d6b0;border-radius:13px;pointer-events:none}
   .idlg>*{position:relative;z-index:1}
-  .idlg h2{margin:0;font:600 26px Fraunces,Georgia,serif}
+  .idlg h2{margin:0;font:600 26px Nunito,system-ui,sans-serif}
   .idlg p{margin:4px 0 14px;color:#7a6b5d}
   .idlg .iqr{background:#fff;border:1px solid rgba(43,36,32,.13);border-radius:14px;padding:14px;display:inline-block}
   .idlg .iqr svg{display:block;width:min(240px,62vw);height:auto}
-  .idlg .icode{font:600 44px Fraunces,Georgia,serif;letter-spacing:.18em;color:#8e2638;margin:10px 0 0;line-height:1}
+  .idlg .icode{font:600 44px Nunito,system-ui,sans-serif;letter-spacing:.18em;color:#8e2638;margin:10px 0 0;line-height:1}
   .idlg .iurl{font-weight:600;overflow-wrap:anywhere;margin:8px 0 14px;font-size:15px}
-  .idlg .ib{display:block;width:100%;border:1px solid transparent;border-radius:12px;padding:14px;font:600 16px Figtree,system-ui,sans-serif;cursor:pointer;margin-top:8px}
+  .idlg .ib{display:block;width:100%;border:1px solid transparent;border-radius:12px;padding:14px;font:600 16px Nunito,system-ui,sans-serif;cursor:pointer;margin-top:8px}
   .idlg .ig{background:#2f4a3a;color:#fbf6ec}.idlg .iq{background:transparent;border-color:rgba(43,36,32,.15);color:#2b2420;font-weight:500}`;
   document.head.appendChild(css);
 

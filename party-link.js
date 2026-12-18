@@ -35,19 +35,19 @@
   // ---------- the party bar
   const css = document.createElement("style");
   css.textContent = `
-  .pbar{display:flex;align-items:center;gap:10px;max-width:460px;margin:0 auto 14px;padding:8px 8px 8px 14px;background:#fffcf7;border:1px solid rgba(43,36,32,.13);border-radius:999px;box-shadow:0 1px 2px rgba(60,40,20,.08);font:500 14px Figtree,system-ui,sans-serif;color:#2b2420;position:relative;z-index:3}
-  .pbar b{font-family:Fraunces,Georgia,serif;font-weight:600;color:#8e2638;letter-spacing:.12em}
+  .pbar{display:flex;align-items:center;gap:10px;max-width:460px;margin:0 auto 14px;padding:8px 8px 8px 14px;background:#fffcf7;border:1px solid rgba(43,36,32,.13);border-radius:999px;box-shadow:0 1px 2px rgba(60,40,20,.08);font:500 14px Nunito,system-ui,sans-serif;color:#2b2420;position:relative;z-index:3}
+  .pbar b{font-family:Nunito,system-ui,sans-serif;font-weight:600;color:#8e2638;letter-spacing:.12em}
   .pbar .pwho{flex:1;color:#7a6b5d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pbar .pq{background:transparent;color:#2b2420;border:1px solid rgba(43,36,32,.18)}
-  .pbar button,.pbar a{flex:none;border:0;border-radius:999px;background:#2f4a3a;color:#fbf6ec;font:600 14px Figtree,system-ui,sans-serif;padding:9px 14px;cursor:pointer;text-decoration:none;min-height:38px;display:inline-flex;align-items:center}
+  .pbar button,.pbar a{flex:none;border:0;border-radius:999px;background:#2f4a3a;color:#fbf6ec;font:600 14px Nunito,system-ui,sans-serif;padding:9px 14px;cursor:pointer;text-decoration:none;min-height:38px;display:inline-flex;align-items:center}
   .pbar.tvbar{position:fixed;left:24px;bottom:20px;margin:0;max-width:none;font-size:18px;padding:10px 20px;z-index:30}
   .pscrim{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(43,36,32,.45);padding:16px}
   .pscrim.open{display:flex}
-  .pdlg{position:relative;width:100%;max-width:460px;background:#fffcf7;border:1px solid rgba(43,36,32,.13);border-radius:16px;padding:22px 20px;box-shadow:0 18px 36px -22px rgba(60,40,20,.5);font-family:Figtree,system-ui,sans-serif;color:#2b2420}
+  .pdlg{position:relative;width:100%;max-width:460px;background:#fffcf7;border:1px solid rgba(43,36,32,.13);border-radius:16px;padding:22px 20px;box-shadow:0 18px 36px -22px rgba(60,40,20,.5);font-family:Nunito,system-ui,sans-serif;color:#2b2420}
   .pdlg::after{content:"";position:absolute;inset:6px;border:1px solid #e6d6b0;border-radius:11px;pointer-events:none}
-  .pdlg h2{margin:0 0 8px;font:600 26px Fraunces,Georgia,serif}
+  .pdlg h2{margin:0 0 8px;font:600 26px Nunito,system-ui,sans-serif}
   .pdlg p{margin:0 0 16px;color:#7a6b5d}
-  .pdlg .b{position:relative;z-index:1;display:block;width:100%;border:1px solid transparent;border-radius:12px;padding:15px;font:600 17px Figtree,system-ui,sans-serif;cursor:pointer;margin-top:10px}
+  .pdlg .b{position:relative;z-index:1;display:block;width:100%;border:1px solid transparent;border-radius:12px;padding:15px;font:600 17px Nunito,system-ui,sans-serif;cursor:pointer;margin-top:10px}
   .pdlg .go{background:#2f4a3a;color:#fbf6ec}.pdlg .hot{background:#8e2638;color:#fbf6ec}.pdlg .q{background:transparent;border-color:rgba(43,36,32,.13);color:#2b2420;font-weight:500}`;
   document.head.appendChild(css);
 
