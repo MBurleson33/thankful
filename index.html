@@ -529,7 +529,7 @@ $("joinBtn").onclick=async()=>{
 $("toPass").onclick=()=>{ toCollect(); };
 $("toOnline").onclick=()=>show("vStart");
 
-function goOnline(j){ L={phase:"",pos:-1,shown:null,editing:false,round:0}; applyO(j); clearInterval(poller); poller=setInterval(poll,1500); }
+function goOnline(j){ L={phase:"",pos:-1,shown:null,editing:false,round:0}; applyO(j); clearInterval(poller); poller=gnLoop(poll,1500,()=>{try{return V.room.phase}catch(e){try{return J.room.phase}catch(x){return ""}}}); }
 async function poll(){
   if(!O.code) return;
   try{ const j=await call("GET"); fails=0; $("net").classList.remove("on"); applyO(j); }

@@ -27,14 +27,16 @@ async function redis(cmds) {
   const out = await r.json();
   return out.map(x => { if (x.error) throw new Error(x.error); return x.result; });
 }
-const K = code => ({ room: P + "room:" + code, players: P + "players:" + code });
+const K = code => ({ room: P + "room:" + code, players: P + "players:" + code, hb: P + "hb:" + code });
+const HB_SECS = 25;   // the host's phone checks in at least this often while it's awake
 const pairs = arr => { const o = {}; for (let i = 0; i < (arr || []).length; i += 2) o[arr[i]] = arr[i + 1]; return o; };
-const cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 20);
+const { clean: filterWords } = require("./_filter.js");
+const cleanName = n => filterWords(String(n || "").replace(/\s+/g, " ").trim().slice(0, 20));
 const cleanId = s => String(s || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
 
 async function load(code) {
   const k = K(code);
-  const [room, players] = await redis([["GET", k.room], ["HGETALL", k.players]]);
+  const [room, players, hb] = await redis([["GET", k.room], ["HGETALL", k.players], ["EXISTS", k.hb]]);
   if (!room) return null;
   const pl = [];
   for (const [id, v] of Object.entries(pairs(players))) { try { const j = JSON.parse(v); pl.push({ id, name: j.name, t: j.t, av: j.av || null, tm: Number.isInteger(j.tm) ? j.tm : null }); } catch (e) {} }
@@ -42,7 +44,7 @@ async function load(code) {
   const r = JSON.parse(room);
   r.totals = r.totals || {}; r.queue = r.queue || []; r.history = r.history || [];
   r.teams = r.teams || 0; r.kids = !!r.kids;
-  return { room: r, players: pl.map((p, i) => ({ id: p.id, name: p.name, av: p.av || { e: AVATARS[i % AVATARS.length], c: i % COLORS },
+  return { hostAway: !hb, room: r, players: pl.map((p, i) => ({ id: p.id, name: p.name, av: p.av || { e: AVATARS[i % AVATARS.length], c: i % COLORS },
     tm: r.teams ? (p.tm !== null && p.tm < r.teams ? p.tm : i % r.teams) : null })) };
 }
 const cleanAv = a => (a && AVATARS.includes(a.e) ? { e: a.e, c: Math.max(0, Math.min(COLORS - 1, a.c | 0)) } : null);
@@ -94,6 +96,8 @@ module.exports = async (req, res) => {
       if (!CODE_RE.test(code)) return send(400, { error: "That code doesn't look right." });
       const st = await load(code);
       if (!st) return send(404, { error: "No party with that code. Check it and try again." });
+      // the host's phone keeps a heartbeat so guests can take over if it goes quiet
+      if (q.pid && cleanId(q.pid) === st.room.hostId) { await redis([["SET", K(code).hb, "1", "EX", HB_SECS]]); st.hostAway = false; }
       return send(200, st);
     }
     if (req.method !== "POST") return send(405, { error: "Method not allowed" });
@@ -129,6 +133,7 @@ module.exports = async (req, res) => {
     const st = await load(code);
     if (!st) return send(404, { error: "No party with that code. Check it and try again." });
     const k = K(code), room = st.room;
+    if (pid === room.hostId) await redis([["SET", k.hb, "1", "EX", HB_SECS]]);
 
     if (action === "join") {
       const name = cleanName(body.name);
@@ -150,6 +155,18 @@ module.exports = async (req, res) => {
       let o = {}; try { o = JSON.parse(old) || {}; } catch (e) {}
       if (!o.name) return send(400, { error: "Join the party first." });
       await redis([["HSET", k.players, pid, JSON.stringify({ ...o, tm })]]);
+    } else if (action === "takeover") {
+      // the host's phone went quiet (asleep, dead battery, left): a guest can become the host,
+      // of the party and of the game that's being played
+      if (!st.players.some(p => p.id === pid)) return send(403, { error: "Join the party first." });
+      if (!st.hostAway) return send(409, { error: "The host is still here." });
+      room.hostId = pid;
+      const cmds = [["SET", k.room, JSON.stringify(room), "EX", TTL], ["SET", k.hb, "1", "EX", HB_SECS]];
+      if (room.game) {
+        const [graw] = await redis([["GET", `${room.game}:room:${code}`]]);
+        try { if (graw) { const g = JSON.parse(graw); g.hostId = pid; cmds.push(["SET", `${room.game}:room:${code}`, JSON.stringify(g), "EX", TTL]); } } catch (e) {}
+      }
+      await redis(cmds);
     } else if (action === "avatar") {
       const me = st.players.find(p => p.id === pid);
       const av = cleanAv(body.av);

@@ -57,7 +57,7 @@
   bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Party");
   if (isTV) bar.innerHTML = `<span>Party <b>${code}</b></span><span class="pwho">Playing ${NAMES[game]}</span>`;
   else if (window.PARTY.host) bar.innerHTML = `<span>Party <b>${code}</b></span><span class="pwho">You're the host</span><button type="button" id="pNext" hidden>Next</button><button type="button" id="pSwitch">Switch</button><button type="button" class="pq" id="pLeave">End</button>`;
-  else bar.innerHTML = `<span>Party <b>${code}</b></span><span class="pwho">The host picks the games</span><button type="button" class="pq" id="pLeave">Leave</button>`;
+  else bar.innerHTML = `<span>Party <b>${code}</b></span><span class="pwho">The host picks the games</span><button type="button" id="pTake" hidden>Take over as host</button><button type="button" class="pq" id="pLeave">Leave</button>`;
   const wrap = document.querySelector(".wrap");
   if (!isTV && wrap) wrap.parentNode.insertBefore(bar, wrap); else document.body.appendChild(bar);
 
@@ -121,10 +121,13 @@
   // ---------- follow the host
   async function check() {
     try {
-      const r = await fetch(`/api/party?code=${code}`, { cache: "no-store" });
+      if (document.hidden) return;
+      const r = await fetch(`/api/party?code=${code}${me ? `&pid=${me.pid}` : ""}`, { cache: "no-store" });
       if (r.status === 404) { if (isTV) location.href = "/party/tv.html"; else { forget(); location.href = "/party/?ended=1"; } return; }
       if (!r.ok) return;
       const j = await r.json();
+      const tb = document.getElementById("pTake");
+      if (tb) tb.hidden = !j.hostAway;
       const nb = document.getElementById("pNext");
       if (nb) { const n = (j.room.queue || [])[0]; nb.hidden = !n; if (n) { nb.textContent = `Next: ${NAMES[n] || n}`; nb.dataset.g = n; } }
       if (!isTV && !j.players.some(p => p.id === me.pid)) { location.href = `/party/?code=${code}`; return; }
@@ -135,5 +138,12 @@
       else location.href = `${PHONE(g)}?party=${code}`;
     } catch (e) {}
   }
-  setInterval(check, 2500); setTimeout(check, 300);
+  if (!isTV && !window.PARTY.host) document.getElementById("pTake").onclick = async () => {
+    const b = document.getElementById("pTake"); b.textContent = "Taking over…";
+    const r = await fetch("/api/party", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "takeover", pid: me.pid, code }) }).catch(() => null);
+    if (r && r.ok) { try { const m = JSON.parse(localStorage.getItem(KEY) || "{}"); m.hostId = me.pid; localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {} location.reload(); }
+    else b.textContent = "Take over as host";
+  };
+  setInterval(check, 4000); setTimeout(check, 300);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
 })();

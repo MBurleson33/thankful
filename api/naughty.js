@@ -25,9 +25,10 @@ async function redis(cmds) {
 }
 const K = code => ({ room: P + "room:" + code, players: P + "players:" + code, answers: P + "answers:" + code, lock: P + "lock:" + code });
 const pairs = arr => { const o = {}; for (let i = 0; i < (arr || []).length; i += 2) o[arr[i]] = arr[i + 1]; return o; };
-const cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 20);
+const { clean: filterWords } = require("./_filter.js");
+const cleanName = n => filterWords(String(n || "").replace(/\s+/g, " ").trim().slice(0, 20));
 const cleanId = s => String(s || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
-const cleanText = s => String(s || "").replace(/\s+/g, " ").trim().slice(0, 120);
+const cleanText = s => filterWords(String(s || "").replace(/\s+/g, " ").trim().slice(0, 120));
 const parse = v => { try { return v ? JSON.parse(v) : null; } catch (e) { return null; } };
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 

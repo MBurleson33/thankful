@@ -23,7 +23,8 @@ async function redis(cmds) {
 }
 const K = code => ({ room: P + "room:" + code, players: P + "players:" + code, lock: P + "lock:" + code });
 const pairs = arr => { const o = {}; for (let i = 0; i < (arr || []).length; i += 2) o[arr[i]] = arr[i + 1]; return o; };
-const cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 20);
+const { clean: filterWords } = require("./_filter.js");
+const cleanName = n => filterWords(String(n || "").replace(/\s+/g, " ").trim().slice(0, 20));
 const cleanId = s => String(s || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
 const parse = v => { try { return v ? JSON.parse(v) : null; } catch (e) { return null; } };
 const clip = (s, n) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);
@@ -123,7 +124,7 @@ module.exports = async (req, res) => {
       if (action === "settings") {
         if (Array.isArray(body.faces)) {
           if (body.faces.length !== 12) return send(400, { error: "The die needs all 12 sides." });
-          const f = body.faces.map(x => [clip(x && x[0], 4), clip(x && x[1], 40), clip(x && x[2], 120)]);
+          const f = body.faces.map(x => [clip(x && x[0], 4), filterWords(clip(x && x[1], 40)), filterWords(clip(x && x[2], 120))]);
           const blank = f.findIndex(x => !x[1]);
           if (blank >= 0) return send(400, { error: `Side ${blank + 1} doesn't have an action yet.` });
           room.faces = f;

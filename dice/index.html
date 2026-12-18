@@ -318,7 +318,7 @@ async function partyStart(){
   for(let i=0;i<60;i++){
     try{
       const j=PARTY.host?await call("POST",{action:"create",pid:O.pid,name:O.name,want:PARTY.code}):await call("POST",{action:"join",pid:O.pid,code:PARTY.code,name:O.name});
-      O.code=j.room.code; $("lbarT").textContent="Every phone in the party sees each roll"; apply(j); poller=setInterval(poll,1200); return;
+      O.code=j.room.code; $("lbarT").textContent="Every phone in the party sees each roll"; apply(j); poller=gnLoop(poll,1200,()=>{try{return V.room.phase}catch(e){try{return J.room.phase}catch(x){return ""}}}); return;
     }catch(e){ if(e.status===404){ $("lbarT").textContent="Waiting for the host to open the dice…"; await new Promise(r=>setTimeout(r,1500)); continue; } $("lbarT").textContent=e.message; return; }
   }
 }

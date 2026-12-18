@@ -62,9 +62,10 @@ async function tally(room) {
   return true;
 }
 const pairs = arr => { const o = {}; for (let i = 0; i < (arr || []).length; i += 2) o[arr[i]] = arr[i + 1]; return o; };
-const cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 20);
+const { clean: filterWords } = require("./_filter.js");
+const cleanName = n => filterWords(String(n || "").replace(/\s+/g, " ").trim().slice(0, 20));
 const cleanId = s => String(s || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
-const cleanText = t => String(t || "").replace(/\s+/g, " ").trim().slice(0, 80);
+const cleanText = t => filterWords(String(t || "").replace(/\s+/g, " ").trim().slice(0, 80));
 const mod = (a, n) => ((a % n) + n) % n;
 const kindFor = r => r === 0 ? "write" : (r % 2 === 1 ? "draw" : "guess");
 

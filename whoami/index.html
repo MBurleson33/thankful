@@ -501,7 +501,7 @@ $("joinBtn").onclick=async()=>{
   try{ O.code=code; const j=await call("POST",{action:"join",pid:O.pid,code,name}); oSave(); goOnline(j); }catch(e){ $("oErr").textContent=e.message; O.code=""; oSave(); }
   busy=false;
 };
-function goOnline(j){ L={phase:"",key:""}; apply(j); clearInterval(poller); poller=setInterval(poll,1200); }
+function goOnline(j){ L={phase:"",key:""}; apply(j); clearInterval(poller); poller=gnLoop(poll,1200,()=>{try{return V.room.phase}catch(e){try{return J.room.phase}catch(x){return ""}}}); }
 async function poll(){
   if(!O.code) return;
   try{ const j=await call("GET"); fails=0; $("net").classList.remove("on"); apply(j); }

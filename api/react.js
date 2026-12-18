@@ -33,7 +33,7 @@ module.exports = async (req, res) => {
     }
     const code = String(body.code || "").toUpperCase();
     if (!CODE_RE.test(code) || !EMO.includes(body.e)) return send(400, { error: "Bad reaction." });
-    const n = String(body.n || "").replace(/\s+/g, " ").trim().slice(0, 20);
+    const n = require("./_filter.js").clean(String(body.n || "").replace(/\s+/g, " ").trim().slice(0, 20));
     const t = Date.now();
     const item = JSON.stringify({ id: t.toString(36) + Math.random().toString(36).slice(2, 6), e: body.e, n, t });
     await redis([["LPUSH", "react:" + code, item], ["LTRIM", "react:" + code, 0, 29], ["EXPIRE", "react:" + code, 300]]);

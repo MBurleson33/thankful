@@ -7,6 +7,19 @@
   var C = window.Capacitor;
   var isNative = !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform());
   var GN = (window.GNNative = { isNative: isNative, platform: isNative ? C.getPlatform() : 'web', share: null });
+  // Shared polling loop for the game pages: full speed while a round is running, slower while everyone
+  // waits on the host (lobby, reveals, results), and paused while the page is in the background.
+  // Returns an interval id, so the pages' clearInterval() still stops it.
+  window.gnLoop = function (fn, fast, phaseOf) {
+    var last = 0, SLOW = ['lobby', 'ans', 'final', 'reveal', 'done', 'collect', 'results', 'rev', 'score'];
+    var gap = function () { var ph = ''; try { ph = String(phaseOf ? phaseOf() : '') || ''; } catch (e) {} return SLOW.indexOf(ph) >= 0 ? Math.max(fast, 2000) : fast; };
+    var id = setInterval(function () { if (document.hidden) return; var t = Date.now(); if (t - last >= gap()) { last = t; fn(); } }, 300);
+    gnLive[id] = true;
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && gnLive[id]) { last = Date.now(); fn(); } });
+    return id;
+  };
+  var gnLive = {}, clearI = window.clearInterval.bind(window);
+  window.clearInterval = function (id) { delete gnLive[id]; return clearI(id); };
   if (!isNative) return;
 
   // The app loads the live site, so plugins come from Capacitor.Plugins (registerPlugin may not exist)
@@ -91,6 +104,17 @@
     document.body.insertBefore(a, document.body.firstChild);
   }
   if (document.body) addBack(); else document.addEventListener('DOMContentLoaded', addBack);
+
+  // ── Invite links (https://thankful-ebon.vercel.app/...) open the app: go to that page ──
+  call(function () {
+    return App.addListener('appUrlOpen', function (ev) {
+      try {
+        var u = new URL(ev.url);
+        if (u.host !== location.host || /^\/api\//.test(u.pathname)) return;
+        if (u.href !== location.href) location.href = u.href;
+      } catch (e) {}
+    });
+  });
 
   // ── Android back button: go back a page, or close the app from the menu ──
   call(function () {

@@ -107,7 +107,7 @@ async function start(c){
   if(!/^[A-Z]{4}$/.test(c)){ $("entryErr").textContent="Type the 4-letter code from the host's phone."; return; }
   code=c; $("entryErr").textContent="";
   for(let i=0;i<40;i++){
-    try{ const j=await fetchRoom(); $("vEntry").classList.add("hidden"); $("vMain").classList.remove("hidden"); render(j); clearInterval(poller); poller=setInterval(poll,1200); wake(); return; }
+    try{ const j=await fetchRoom(); $("vEntry").classList.add("hidden"); $("vMain").classList.remove("hidden"); render(j); clearInterval(poller); poller=gnLoop(poll,1200,()=>{try{return V.room.phase}catch(e){try{return J.room.phase}catch(x){return ""}}}); wake(); return; }
     catch(e){ if(e.status===404&&window.PARTY){ $("entryErr").textContent="Waiting for the host to open the dice…"; await new Promise(r=>setTimeout(r,1500)); continue; } $("entryErr").textContent=e.message; code=""; return; }
   }
 }

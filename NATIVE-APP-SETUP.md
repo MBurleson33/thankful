@@ -20,7 +20,9 @@ What the app adds on top of the website (`native.js`):
 ## 1. Apple Developer portal (developer.apple.com → Certificates, Identifiers & Profiles)
 
 **Identifiers → + → App IDs → App**: description `Game Night`, Bundle ID (explicit)
-`com.treetopbusiness.gamenight`. No extra capabilities are needed.
+`com.treetopbusiness.gamenight`. Under **Capabilities**, tick **Associated Domains** (so invite links
+open the app). If the App ID already exists, edit it and tick it before the next build. Without it
+the build fails at signing.
 
 ## 2. App Store Connect (appstoreconnect.apple.com)
 
@@ -97,6 +99,9 @@ GitHub → Actions → **Android → Google Play** → Run workflow. When it fin
 4. **Store listing**: short and full description, 512×512 icon (`resources/play-icon-512.png`),
    1024×500 feature graphic, 2+ phone screenshots.
 5. When ready: **Production** → create release from the internal one → send for review.
+6. **Invite links open the app**: Play Console → Test and release → Setup → **App signing** → copy the
+   *App signing key certificate* SHA-256 fingerprint. Put it in `.well-known/assetlinks.json` in place of
+   `REPLACE_WITH_PLAY_APP_SIGNING_SHA256` (or send it to Claude). Until then, links open in the browser.
 
 ## D. Automatic uploads (optional, after the first manual upload)
 

@@ -333,7 +333,7 @@ async function start(c){
   c=(c||"").toUpperCase();
   if(!/^[A-Z]{4}$/.test(c)){ $("entryErr").textContent="Type the 4-letter code from the host's phone."; return; }
   code=c; $("entryErr").textContent="";
-  try{ const j=await fetchRoom(); history.replaceState(null,"",`?code=${code}${window.PARTY?`&party=${window.PARTY.code}`:""}`); render(j); clearInterval(poller); poller=setInterval(poll,1200); wake(); }
+  try{ const j=await fetchRoom(); history.replaceState(null,"",`?code=${code}${window.PARTY?`&party=${window.PARTY.code}`:""}`); render(j); clearInterval(poller); poller=gnLoop(poll,1200,()=>{try{return V.room.phase}catch(e){try{return J.room.phase}catch(x){return ""}}}); wake(); }
   catch(e){ $("entryErr").textContent=e.message; code=""; }
 }
 async function poll(){
