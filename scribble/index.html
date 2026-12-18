@@ -322,6 +322,8 @@ body.ctlOn .rulesFab{display:none}
     <div id="lHost" class="hidden">
       <div class="lbl">Time to draw</div>
       <div class="chipsel" id="timerSel"><button type="button" data-t="60">60 sec</button><button type="button" data-t="90" class="sel">90 sec</button><button type="button" data-t="120">2 min</button><button type="button" data-t="0">No timer</button></div>
+      <p class="lbl" style="margin-top:14px">Phrase ideas</p>
+      <div class="chipsel" id="themeSel"><button type="button" data-th="" class="sel">Anything</button><button type="button" data-th="bible">Bible</button></div>
       <div class="lbl">How many rounds</div>
       <div class="chipsel" id="roundSel"><button type="button" data-r="1">1 round</button><button type="button" data-r="2" class="sel">2 rounds</button><button type="button" data-r="3">3 rounds</button></div>
       <div id="lapBox" class="hidden">
@@ -456,6 +458,9 @@ const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const VIEWS=["vStart","vLobby","vPlay","vReveal","vVote","vResults","vDone"];
 function show(id){ VIEWS.forEach(v=>$(v).classList.toggle("hidden",v!==id)); document.body.classList.toggle("compact",id!=="vStart"); window.scrollTo(0,0); }
+// Bible Scribble: phrase ideas from Bible stories
+const BIBLE_IDEAS=["Noah's ark in a rainstorm","Jonah inside the big fish","David and Goliath","Daniel in the lions' den","Moses parting the Red Sea","The walls of Jericho falling","Baby Moses in a basket","Joseph's colorful coat","The burning bush","Adam and Eve in the garden","The Tower of Babel","Jesus walking on water","Feeding the 5,000","The lost sheep","Zacchaeus up a tree","Water into wine","The Good Samaritan","Samson's long hair","Elijah's chariot of fire","Manna falling from heaven","The wise men following a star","Shepherds and angels","Peter's big catch of fish","Paul's shipwreck","The prodigal son's party","A mustard seed","Fishers of men","The empty tomb","Lazarus walking out","Ten lepers","Jesus calming the storm","A camel through a needle","Gideon's trumpets and jars","Ruth gathering grain","Esther meeting the king","Balaam's talking donkey","Fiery furnace","Jacob's ladder","A rainbow promise","Five loaves and two fish"];
+const pickIdea=()=>{ const L=(V&&V.room&&V.room.theme==="bible")?BIBLE_IDEAS:IDEAS; return L[Math.floor(Math.random()*L.length)]; };
 const IDEAS=["A turkey on a treadmill","Grandma winning at football","Santa stuck in a chimney","A pie-eating contest","Noah's ark traffic jam","A snowman at the beach","The dog stole the ham","Napping after dinner","A pilgrim taking a selfie","Too many cooks in the kitchen","A reindeer at the dentist","Burnt marshmallows","Jonah inside the whale","A cat wrapped like a present","Black Friday stampede","Building a gingerbread house","Dad carving the turkey","A scarecrow at a disco","David and Goliath","The kids' table","A snowball fight","Lost car keys","A llama on a road trip","Fireworks on New Year's Eve","An egg hunt in the rain","Leftover sandwich tower"];
 
 function dialog(title,text,buttons){
@@ -547,7 +552,10 @@ $("lapSel").querySelectorAll("button").forEach(b=>b.onclick=()=>{ laps=+b.datase
 $("roundSel").querySelectorAll("button").forEach(b=>b.onclick=()=>{ totalRounds=+b.dataset.r; $("roundSel").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b)); api({action:"settings",totalRounds}); });
 $("timerSel").querySelectorAll("button").forEach(b=>b.onclick=()=>{ timer=+b.dataset.t; $("timerSel").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b)); api({action:"settings",timer}); });
 $("capSel").querySelectorAll("button").forEach(b=>b.onclick=()=>{ cap=+b.dataset.c; $("capSel").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b)); });
-$("lStart").onclick=()=>api({action:"start",timer,cap,totalRounds,laps});
+let theme=new URLSearchParams(location.search).get("bible")?"bible":"", themeSent=false;
+$("themeSel").querySelectorAll("button").forEach(b=>b.onclick=()=>{ theme=b.dataset.th; paintTheme(); api({action:"settings",theme}); });
+function paintTheme(){ $("themeSel").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x.dataset.th===theme)); }
+$("lStart").onclick=()=>api({action:"start",timer,cap,totalRounds,laps,theme});
 $("pSkip").onclick=()=>dialog("Move on now?","Anyone still working gets skipped this round. Their step will show as \"ran out of time.\"",[{label:"Move on",cls:"btn-hot",go:()=>api({action:"skip"})},{label:"Wait a bit",cls:"btn-quiet"}]);
 const at=()=>V.room.revealBook*100+V.room.revealStep;
 $("rNext").onclick=()=>api({action:"next",at:at()});
@@ -591,7 +599,7 @@ async function submit(kind,auto){
   let body={action:"submit",round:V.task.round};
   if(kind==="draw"){ endStroke(); body.strokes=strokes; }
   else { const el=kind==="write"?$("wIn"):$("gIn"); let t=el.value.trim();
-    if(!t){ if(auto) t=kind==="write"?IDEAS[Math.floor(Math.random()*IDEAS.length)]:"(no guess)"; else { $(kind==="write"?"wErr":"gErr").textContent=kind==="write"?"Write something to draw first.":"Type your guess first."; el.focus(); sending=false; return; } }
+    if(!t){ if(auto) t=kind==="write"?pickIdea():"(no guess)"; else { $(kind==="write"?"wErr":"gErr").textContent=kind==="write"?"Write something to draw first.":"Type your guess first."; el.focus(); sending=false; return; } }
     body.text=t; }
   await api(body,$(kind==="write"?"wErr":kind==="draw"?"dErr":"gErr"));
   sending=false;
@@ -599,7 +607,7 @@ async function submit(kind,auto){
 $("wSend").onclick=()=>submit("write"); $("dSend").onclick=()=>submit("draw"); $("gSend").onclick=()=>submit("guess");
 $("wIn").addEventListener("keydown",e=>{ if(e.key==="Enter") submit("write"); });
 $("gIn").addEventListener("keydown",e=>{ if(e.key==="Enter") submit("guess"); });
-$("wIdea").onclick=()=>{ $("wIn").value=IDEAS[Math.floor(Math.random()*IDEAS.length)]; $("wIn").focus(); };
+$("wIdea").onclick=()=>{ $("wIn").value=pickIdea(); $("wIn").focus(); };
 
 // ---------- timer
 function limitFor(kind){ const t=V.room.timer; if(!t) return 0; return kind==="guess"?Math.max(30,Math.round(t/2)):kind==="write"?Math.max(45,Math.round(t*0.6)):t; }
@@ -616,6 +624,8 @@ setInterval(()=>{
 const nameOf=id=>{ const p=V.players.find(x=>x.id===id); return p?p.name:"Someone"; };
 const isHost=()=>V.room.hostId===O.pid;
 function paintLobby(){
+  if(isHost()&&!themeSent&&theme&&V.room.theme!==theme){ themeSent=true; api({action:"settings",theme}); } else { themeSent=true; theme=V.room.theme||""; } paintTheme();
+
   const n=V.players.length;
   $("lCode").textContent=V.room.code;
   $("lCount").textContent=n===1?"1 player so far":`${n} players so far`;
@@ -768,6 +778,8 @@ function paintDone(){
 }
 
 function apply(j){
+  if(j&&j.room) $("wIdea").textContent=j.room.theme==="bible"?"Give me a Bible idea":"Give me an idea";
+
   V=j; const r=j.room;
   if(!j.players.some(p=>p.id===O.pid)){ stopOnline(); dialog("You're not in this game","The host may have removed you. You can join again with the code.",[{label:"OK"}]); return; }
   const changed=L.phase!==r.phase||L.game!==r.game;

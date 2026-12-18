@@ -110,7 +110,7 @@ async function view(raw, me, q) {
   const out = {
     room: { code: room.code, hostId: room.hostId, phase: room.phase, round: room.round, rounds: room.rounds, roundStart: room.roundStart || 0,
             timer: room.timer, order: room.order, revealBook: room.revealBook, revealStep: room.revealStep, game: room.game || 1,
-            roundNo: room.roundNo || 1, totalRounds: room.totalRounds || 1, laps: room.laps || 1, scores: room.scores || {}, gain: room.gain || {}, cap: room.cap || 0 },
+            roundNo: room.roundNo || 1, totalRounds: room.totalRounds || 1, laps: room.laps || 1, scores: room.scores || {}, gain: room.gain || {}, cap: room.cap || 0, theme: room.theme || "" },
     players: players.map(p => ({ id: p.id, name: p.name })),
   };
   if (room.phase === "play") {
@@ -301,6 +301,7 @@ module.exports = async (req, res) => {
         const t = +body.timer; if ([0, 60, 90, 120].includes(t)) room.timer = t;
         if ([1, 2, 3].includes(+body.totalRounds)) room.totalRounds = +body.totalRounds;
         if ([1, 2].includes(+body.laps)) room.laps = +body.laps;
+        if ("theme" in body) room.theme = body.theme === "bible" ? "bible" : "";
         await saveRoom();
       } else if (action === "start") {
         if (raw.players.length < 3) return send(400, { error: "You need at least 3 players." });
@@ -308,6 +309,7 @@ module.exports = async (req, res) => {
         room.cap = [4, 6, 8].includes(+body.cap) ? +body.cap : 0;
         room.totalRounds = [1, 2, 3].includes(+body.totalRounds) ? +body.totalRounds : 2;
         room.laps = +body.laps === 2 ? 2 : 1;
+        if ("theme" in body) room.theme = body.theme === "bible" ? "bible" : "";
         room.roundNo = 1; room.scores = {};
         startRound(room, raw.players);
         await redis([["DEL", k.entries, k.votes, k.winners]]);
