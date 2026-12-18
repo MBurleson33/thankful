@@ -6,8 +6,6 @@ name: Android → Google Play
 # - Once PLAY_SERVICE_ACCOUNT_JSON is set (after the first manual upload): it also uploads to the
 #   Internal testing track automatically.
 on:
-  push:
-    branches: [native-app]   # TEMP: test build before merge
   workflow_dispatch:
     inputs:
       version:
@@ -20,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      VERSION_NAME: ${{ inputs.version || '1.0' }}
+      VERSION_NAME: ${{ inputs.version }}
       VERSION_CODE: ${{ github.run_number }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: upload
@@ -61,7 +59,7 @@ jobs:
       - name: Attach the bundle to this run
         uses: actions/upload-artifact@v4
         with:
-          name: game-night-${{ inputs.version || 'test' }}-${{ github.run_number }}
+          name: game-night-${{ inputs.version }}-${{ github.run_number }}
           path: android/app/build/outputs/bundle/release/app-release.aab
           retention-days: 14
 
