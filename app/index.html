@@ -4,163 +4,216 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5eee2">
+<meta name="robots" content="noindex">
 <title>Game Night</title>
-<meta name="description" content="Party games for any get-together. Everyone plays on their own phone, with no apps to install.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a warm, printed menu card for a get-together. Calm, obvious, one decision at a time.
-   IDEA: the front of a menu card: two clear doors (host or join), with the evening's games listed below.
-   PICTURE: two large place-card buttons; the games as a quiet list you can open for details.
-   COLOUR and TYPE: cream linen, forest green, cranberry, soft gold; Fraunces + Figtree.
-   LAYOUT: one centred column: masthead, Host, Join, then "What we play". */
-:root{--linen:#f5eee2;--card:#fffcf7;--ink:#2b2420;--muted:#7a6b5d;--line:rgba(43,36,32,.13);
-  --cran:#8e2638;--forest:#2f4a3a;--forest-2:#3b5c49;--gold:#b08a3e;--gold-soft:#e6d6b0;--gold-pale:#f6eedb;
-  --serif:"Fraunces",Georgia,serif;--sans:"Figtree",system-ui,sans-serif;
-  --shadow:0 1px 1px rgba(60,40,20,.06),0 18px 36px -22px rgba(60,40,20,.5)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
-html,body{margin:0}
-body{min-height:100vh;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;background-color:var(--linen);
-  background-image:repeating-linear-gradient(0deg,rgba(120,90,50,.018) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,90,50,.014) 0 1px,transparent 1px 5px),radial-gradient(120% 60% at 50% 0%,#fbf6ec 0%,transparent 70%);
-  padding:calc(env(safe-area-inset-top) + 34px) 20px calc(env(safe-area-inset-bottom) + 40px)}
-.wrap{max-width:460px;margin:0 auto}
-:focus-visible{outline:2px solid var(--forest);outline-offset:3px}
-.mast{text-align:center;margin-bottom:26px}
-.mast svg{width:54px;height:54px;display:block;margin:0 auto 6px}
-h1{margin:0;font-family:var(--serif);font-weight:600;font-variation-settings:"opsz" 144;font-size:clamp(42px,12vw,56px);line-height:1;letter-spacing:-.015em}
-.hello{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-style:italic;font-size:20px;color:var(--cran);margin:10px 0 6px}
-.hello::before,.hello::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold) 30%,var(--gold) 70%,transparent)}
-.sub{color:var(--muted);margin:0}
+:root{
+  --bg:#f5eee2; --card:#fffcf7; --ink:#2b2420; --muted:#7a6b5d; --line:rgba(43,36,32,.12);
+  --forest:#2f4a3a; --cran:#8e2638; --gold:#b08a3e; --gold-soft:#e6d6b0; --gold-pale:#f6eedb;
+  --serif:Fraunces,Georgia,serif; --sans:Figtree,system-ui,-apple-system,sans-serif;
+  --shadow:0 1px 2px rgba(60,40,20,.08),0 12px 24px -16px rgba(60,40,20,.45);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--sans);
+  background-image:radial-gradient(rgba(176,138,62,.07) 1px,transparent 1px);background-size:14px 14px;overscroll-behavior-y:none}
+button{font:inherit;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:14px 16px 40px}
+.press{transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+.press:active{transform:scale(.97)}
+@media (hover:hover){.press:hover{transform:translateY(-2px)}}
 
-/* the two doors */
-.door{position:relative;display:block;border-radius:18px;box-shadow:var(--shadow);margin-bottom:14px}
-.door::after{content:"";position:absolute;inset:6px;border-radius:13px;pointer-events:none}
-.host{display:flex;align-items:center;gap:16px;text-decoration:none;background:var(--forest);color:#fbf6ec;padding:22px 20px}
-.host::after{border:1px solid rgba(230,214,176,.45)}
-.host .ic{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(251,246,236,.1);border:1px solid rgba(230,214,176,.4)}
-.host .ic svg{width:30px;height:30px}
-.door b{display:block;font-family:var(--serif);font-weight:600;font-size:25px;line-height:1.1}
-.host span.s{font-size:15px;color:var(--gold-soft)}
-.host .go{margin-left:auto;font-size:28px;color:var(--gold-soft);line-height:1}
-.join{background:var(--card);border:1px solid var(--line);padding:20px}
-.join::after{border:1px solid var(--gold-soft)}
-.join>*{position:relative;z-index:1}
-.join span.s{display:block;font-size:15px;color:var(--muted);margin:2px 0 14px}
-.codeRow{display:flex;gap:10px}
-.codeRow input{flex:1;min-width:0;background:#fff;border:1px solid rgba(43,36,32,.22);border-radius:12px;padding:8px 12px;font:600 28px var(--serif);letter-spacing:.3em;text-align:center;text-transform:uppercase;color:var(--ink);outline:none}
-.codeRow input:focus{border-color:var(--forest);box-shadow:0 0 0 3px rgba(47,74,58,.15)}
-.codeRow input::placeholder{color:rgba(43,36,32,.25)}
-.codeRow button{flex:none;border:0;border-radius:12px;background:var(--cran);color:#fbf6ec;font:600 17px var(--sans);padding:0 22px;cursor:pointer;min-height:52px}
-.err{color:var(--cran);font-weight:600;font-size:14px;margin:8px 0 0;min-height:0}
-.err:empty{display:none}
+/* top */
+.top{display:flex;align-items:center;gap:12px;margin:4px 0 16px}
+.logo{width:44px;height:44px;border-radius:12px;flex:none;box-shadow:var(--shadow)}
+.top h1{margin:0;font:600 28px/1 var(--serif);letter-spacing:-.01em}
+.top .hi{font:italic 400 15px var(--serif);color:var(--cran);margin-top:3px}
+.top .qr{margin-left:auto;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 2px rgba(60,40,20,.08)}
+.top .qr svg{width:20px;height:20px}
 
-/* what we play */
-.section{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-style:italic;color:var(--muted);font-size:17px;margin:30px 0 12px}
-.section::before,.section::after{content:"";height:1px;flex:1;background:var(--gold-soft)}
-.games{display:grid;gap:26px}
-.cat .list{display:grid;gap:10px}
-.catHead{display:flex;align-items:baseline;gap:10px;margin:0 2px 2px}
-.catHead h2{margin:0;font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.2;color:var(--forest)}
-.cat.now .catHead h2{color:var(--cran)}
-.season{align-self:center;background:var(--cran);color:#fbf6ec;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600;letter-spacing:.03em}
-.count{margin-left:auto;font-size:13px;color:var(--muted)}
-.blurb{margin:0 2px 10px;font-size:14px;color:var(--muted)}
-details.g{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(60,40,20,.06);overflow:hidden}
-details.g summary{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;list-style:none}
-details.g summary::-webkit-details-marker{display:none}
-details.g .dot{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center}
-details.g .dot svg{width:28px;height:28px}
-details.g summary b{display:block;font-family:var(--serif);font-weight:600;font-size:18px;line-height:1.2}
-details.g summary span.t{font-size:14px;color:var(--muted)}
-details.g .chev{margin-left:auto;flex:none;width:16px;height:16px;transition:transform .2s}
-details.g[open] .chev{transform:rotate(180deg)}
-details.g .body{padding:0 16px 16px 68px}
-details.g .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-details.g .chips span{background:var(--gold-pale);border:1px solid var(--gold-soft);border-radius:999px;padding:2px 10px;font-size:13px}
-details.g ol{margin:0;padding-left:18px;font-size:15px}
-details.g li{margin-bottom:4px}
-details.g li::marker{color:var(--gold);font-family:var(--serif);font-weight:600}
-details.g a.open{display:inline-block;margin-top:12px;background:var(--cran);color:#fbf6ec;text-decoration:none;font-weight:600;border-radius:10px;padding:10px 16px}
-.note{text-align:center;color:var(--muted);font-size:14px;margin:14px 0 0}
+/* host + join */
+.acts{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-bottom:22px}
+.act{position:relative;border:0;text-decoration:none;border-radius:20px;padding:16px 16px 14px;text-align:left;cursor:pointer;min-height:150px;display:flex;flex-direction:column;box-shadow:var(--shadow);overflow:hidden}
+.act::after{content:"";position:absolute;inset:6px;border-radius:15px;border:1px solid rgba(230,214,176,.35);pointer-events:none}
+.act .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;margin-bottom:auto}
+.act b{display:block;font:600 22px/1.1 var(--serif);margin-top:14px}
+.act span{display:block;font-size:14px;margin-top:4px;opacity:.85}
+.act.host{background:var(--forest);color:#fbf6ec}
+.act.host .ic{background:rgba(230,214,176,.16)}
+.act.join{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.act.join::after{border-color:var(--gold-soft)}
+.act.join .ic{background:var(--gold-pale)}
+.act .deco{position:absolute;right:-18px;bottom:-22px;width:96px;opacity:.13;pointer-events:none}
 
-.share{display:block;width:100%;margin-top:26px;border:1px solid var(--line);background:transparent;border-radius:12px;padding:14px 18px;font:500 16px var(--sans);color:var(--ink);cursor:pointer}
-.scrim{position:fixed;inset:0;z-index:10;display:none;align-items:flex-end;justify-content:center;background:rgba(43,36,32,.45);backdrop-filter:blur(2px);padding:16px 16px calc(env(safe-area-inset-bottom) + 16px)}
-.scrim.open{display:flex}
-.dialog{position:relative;width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:24px 22px;text-align:center;animation:rise .25s ease-out}
-.dialog::after{content:"";position:absolute;inset:6px;border:1px solid var(--gold-soft);border-radius:11px;pointer-events:none}
-.dialog>*{position:relative;z-index:1}
-.dialog h3{margin:0 0 4px;font-family:var(--serif);font-weight:600;font-size:26px}
-.dialog p{margin:0 0 16px;color:var(--muted)}
-#qr{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;display:inline-block;margin-bottom:10px}
-#qr svg{display:block;width:210px;height:210px}
-.url{font-weight:600;overflow-wrap:anywhere;margin-bottom:16px}
-.btn{display:block;width:100%;border:1px solid transparent;border-radius:12px;padding:14px 18px;font:600 16px var(--sans);cursor:pointer;margin-top:10px}
-.btn-go{background:var(--forest);color:#fbf6ec}
-.btn-quiet{background:transparent;border-color:var(--line);color:var(--ink);font-weight:500}
-@keyframes rise{from{transform:translateY(24px);opacity:0}}
-@media (prefers-reduced-motion:reduce){.dialog{animation:none}details.g .chev{transition:none}}
+/* section heads */
+.sh{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}
+.sh h2{margin:0;font:600 21px var(--serif)}
+.sh small{color:var(--muted);font-size:14px}
+
+/* recent */
+.recent{margin-bottom:6px}
+.rrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 16px 8px;margin:0 -16px;scrollbar-width:none}
+.rrow::-webkit-scrollbar{display:none}
+.rc{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 16px 6px 6px;cursor:pointer;box-shadow:0 1px 2px rgba(60,40,20,.08);text-decoration:none;color:inherit}
+.rc .d{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
+.rc .d svg{width:22px;height:22px}
+.rc b{font-weight:600;font-size:15px;white-space:nowrap}
+
+/* chips */
+.chipsBar{position:sticky;top:0;z-index:5;margin:0 -16px 14px;padding:10px 16px;background:linear-gradient(var(--bg) 78%,rgba(245,238,226,0));padding-top:max(10px,env(safe-area-inset-top),var(--safe-area-inset-top,0px))}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .2s,color .2s,border-color .2s}
+.chip .n{font-weight:500;font-size:13px;opacity:.6}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fbf6ec}
+.chip .sea{width:7px;height:7px;border-radius:50%;background:var(--cran)}
+.chip.on .sea{background:#f1b9c3}
+
+/* grid */
+.catBlock{margin-bottom:22px}
+.catBlock .blurb{margin:-6px 0 12px;color:var(--muted);font-size:14px}
+.season{font:600 12px var(--sans);color:#fbf6ec;background:var(--cran);border-radius:999px;padding:3px 9px;letter-spacing:.02em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gc{position:relative;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:0;text-align:left;cursor:pointer;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;animation:rise .45s var(--ease) both}
+.gc .art{position:relative;height:96px;display:grid;place-items:center;overflow:hidden}
+.gc .art::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.18),transparent 60%)}
+.gc .art svg{position:relative;width:62px;height:62px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));transition:transform .3s var(--ease)}
+.gc:active .art svg{transform:scale(1.1) rotate(-4deg)}
+.gc .tv{position:absolute;top:8px;right:8px;font:600 11px var(--sans);letter-spacing:.04em;color:#fbf6ec;background:rgba(0,0,0,.22);border-radius:999px;padding:3px 8px}
+.gc .tx{padding:11px 12px 13px;display:flex;flex-direction:column;gap:4px;flex:1}
+.gc b{font:600 17px/1.15 var(--serif)}
+.gc .t{font-size:13px;color:var(--muted);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gc .meta{margin-top:auto;padding-top:6px;font-size:12px;font-weight:600;color:var(--forest);display:flex;gap:6px;align-items:center}
+.gc .meta i{width:3px;height:3px;border-radius:50%;background:var(--gold);font-style:normal}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){.gc,.sheet,.scrim{animation:none!important;transition:none!important}}
+
+.foot{text-align:center;color:var(--muted);font-size:14px;margin-top:26px}
+.foot a{color:inherit}
+.foot button{border:0;background:none;color:var(--forest);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:8px}
+
+/* bottom sheets (custom dialogs) */
+.scrim{position:fixed;inset:0;z-index:30;background:rgba(43,36,32,.45);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-width:640px;margin:0 auto;background:var(--card);border-radius:24px 24px 0 0;box-shadow:0 -12px 40px -12px rgba(60,40,20,.45);transform:translateY(105%);transition:transform .32s var(--ease);max-height:88vh;display:flex;flex-direction:column;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.sheet:not(.open){visibility:hidden;box-shadow:none;transition:transform .32s var(--ease),visibility 0s .32s,box-shadow 0s .32s}
+.sheet.open{transform:none}
+.sheet .grab{flex:none;padding:10px 0 4px;display:grid;place-items:center;cursor:grab;touch-action:none}
+.sheet .grab i{width:40px;height:5px;border-radius:9px;background:rgba(43,36,32,.18)}
+.sheet .in{overflow-y:auto;padding:4px 20px 6px}
+.gHead{display:flex;gap:14px;align-items:center;margin:4px 0 14px}
+.gHead .d{width:72px;height:72px;border-radius:20px;display:grid;place-items:center;flex:none;box-shadow:var(--shadow)}
+.gHead .d svg{width:46px;height:46px}
+.gHead h3{margin:0;font:600 26px/1.1 var(--serif)}
+.gHead p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tags span{background:var(--gold-pale);border:1px solid var(--gold-soft);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600}
+.steps{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;font-size:15px}
+.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--forest);color:#fbf6ec;font:600 15px var(--serif)}
+.btn{display:block;width:100%;border:1px solid transparent;border-radius:14px;padding:15px;font-weight:600;font-size:17px;cursor:pointer;text-align:center;text-decoration:none}
+.btn+.btn{margin-top:8px}
+.btn-go{background:var(--forest);color:#fbf6ec;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn-alt{background:transparent;border-color:var(--line);color:var(--ink);font-weight:500}
+.btn .s{display:block;font-weight:400;font-size:13px;opacity:.8;margin-top:2px}
+
+/* join sheet */
+.jt{margin:0 0 4px;font:600 26px var(--serif);text-align:center}
+.jp{margin:0 0 16px;text-align:center;color:var(--muted)}
+.boxes{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 auto 10px;max-width:320px}
+.boxes span{aspect-ratio:1/1.15;border-radius:14px;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;font:600 34px var(--serif);color:var(--cran);transition:border-color .15s,transform .15s}
+.boxes span.cur{border-color:var(--forest);box-shadow:0 0 0 3px rgba(47,74,58,.15)}
+.boxes span.full{transform:scale(1.03)}
+.boxes input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;text-transform:uppercase}
+.boxes.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.err{min-height:20px;text-align:center;color:var(--cran);font-size:14px;margin:0 0 8px}
+
+/* qr sheet */
+.qrBox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;width:max-content;margin:0 auto 10px}
+.qrBox svg{display:block;width:min(220px,60vw);height:auto}
+.url{text-align:center;font-weight:600;margin-bottom:14px;overflow-wrap:anywhere}
 </style>
-<meta name="robots" content="noindex">
 <script src="/native.js"></script>
 </head>
 <body>
 <div class="wrap">
-  <header class="mast">
-    <svg class="wheat" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="14" width="24" height="34" rx="3" transform="rotate(-12 26 31)" fill="#fffcf7" stroke="#b08a3e" stroke-width="1.4"/><rect x="26" y="12" width="24" height="34" rx="3" transform="rotate(10 38 29)" fill="#f6eedb" stroke="#b08a3e" stroke-width="1.4"/><path d="M38 24c2-3 6-2 6 1 0 3-6 7-6 7s-6-4-6-7c0-3 4-4 6-1z" transform="rotate(10 38 29)" fill="#8e2638"/><circle cx="21" cy="22" r="1.6" fill="#2f4a3a"/><circle cx="31" cy="42" r="1.6" fill="#2f4a3a"/></svg>
-    <h1>Game Night</h1>
-    <div class="hello">Party games for any get-together</div>
-    <p class="sub">Everyone plays on their own phone.</p>
+  <header class="top">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f4a3a"/><g transform="translate(-3.5 -1) scale(1.11)"><rect x="14" y="14" width="24" height="34" rx="3" transform="rotate(-12 26 31)" fill="#fffcf7" stroke="#b08a3e" stroke-width="1.4"/><rect x="26" y="12" width="24" height="34" rx="3" transform="rotate(10 38 29)" fill="#f6eedb" stroke="#b08a3e" stroke-width="1.4"/><path d="M38 24c2-3 6-2 6 1 0 3-6 7-6 7s-6-4-6-7c0-3 4-4 6-1z" transform="rotate(10 38 29)" fill="#8e2638"/></g></svg>
+    <div><h1>Game Night</h1><div class="hi" id="hi">Party games for any get-together</div></div>
+    <button class="qr press" id="qrBtn" type="button" aria-label="Show a QR code for friends without the app"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="1.5" width="5" height="5" rx="1"/><rect x="9.5" y="1.5" width="5" height="5" rx="1"/><rect x="1.5" y="9.5" width="5" height="5" rx="1"/><path d="M9.5 9.5h2v2M14.5 9.5v5h-5v-2M12 12.5h.5"/></svg></button>
   </header>
 
-  <a class="door host" href="/party/">
-    <span class="ic" aria-hidden="true"><svg viewBox="0 0 30 30" fill="none" stroke="#e6d6b0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="10" r="4.5"/><path d="M6 25c1-5 5-8 9-8s8 3 9 8"/><path d="M22 4l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/></svg></span>
-    <span><b>Host a game night</b><span class="s">Get a code to share, then pick the games.</span></span>
-    <span class="go" aria-hidden="true">›</span>
-  </a>
+  <div class="acts">
+    <a class="act host press" href="/party/">
+      <span class="ic"><svg width="22" height="22" viewBox="0 0 30 30" fill="none" stroke="#e6d6b0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="10" r="4.5"/><path d="M6 25c1-5 5-8 9-8s8 3 9 8"/><path d="M22 4l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/></svg></span>
+      <b>Host a game night</b><span>Get a code, then pick the games</span>
+      <svg class="deco" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="14" width="24" height="34" rx="3" transform="rotate(-12 26 31)" fill="#fffcf7"/><rect x="26" y="12" width="24" height="34" rx="3" transform="rotate(10 38 29)" fill="#fffcf7"/></svg>
+    </a>
+    <button class="act join press" id="joinBtn" type="button">
+      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2f4a3a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10.5h.01M11 10.5h.01M15 10.5h.01M8 14h8"/></svg></span>
+      <b>Join</b><span>Got a 4-letter code?</span>
+    </button>
+  </div>
 
-  <form class="door join" id="joinForm" autocomplete="off">
-    <b>Join with a code</b>
-    <span class="s">Type the 4 letters your host gives you.</span>
-    <div class="codeRow">
-      <input id="code" maxlength="4" placeholder="CODE" autocapitalize="characters" spellcheck="false" aria-label="Game night code" inputmode="text">
-      <button type="submit">Join</button>
-    </div>
-    <p class="err" id="err" role="alert"></p>
-  </form>
+  <section class="recent" id="recent" hidden>
+    <div class="sh"><h2>Jump back in</h2></div>
+    <div class="rrow" id="rrow"></div>
+  </section>
 
-  <div class="section">What we play</div>
-  <div class="games" id="games"></div>
-  <p class="note">The host picks the game. Everyone's phone follows along, so nobody has to rejoin.</p>
+  <div class="chipsBar"><div class="chips" id="chips" role="tablist" aria-label="Game categories"></div></div>
+  <div id="games"></div>
 
-  <button class="share" id="share" type="button">Show a QR code for friends without the app</button>
-  <p class="note" style="margin-top:18px"><a href="/privacy/" style="color:inherit">Privacy</a></p>
-</div>
-
-<div class="scrim" id="scrim">
-  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="qT">
-    <h3 id="qT">Scan to join</h3>
-    <p>Point your phone's camera at the code.</p>
-    <div id="qr"></div>
-    <div class="url" id="url"></div>
-    <button class="btn btn-go" id="copy" type="button">Copy link</button>
-    <button class="btn btn-quiet" id="close" type="button">Close</button>
+  <div class="foot">
+    <p>The host picks the game. Everyone's phone follows along.</p>
+    <a href="/privacy/">Privacy</a>
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="gSheet" role="dialog" aria-modal="true" aria-labelledby="gName">
+  <div class="grab"><i></i></div>
+  <div class="in" id="gIn"></div>
+</div>
+<div class="sheet" id="jSheet" role="dialog" aria-modal="true" aria-labelledby="jT">
+  <div class="grab"><i></i></div>
+  <div class="in">
+    <h3 class="jt" id="jT">Join a game night</h3>
+    <p class="jp">Type the 4 letters your host gives you.</p>
+    <form id="jForm" autocomplete="off">
+      <div class="boxes" id="boxes"><span></span><span></span><span></span><span></span><input id="code" maxlength="4" autocapitalize="characters" spellcheck="false" inputmode="text" aria-label="Game night code"></div>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn btn-go" type="submit">Join</button>
+      <button class="btn btn-alt" type="button" data-close>Cancel</button>
+    </form>
+  </div>
+</div>
+<div class="sheet" id="qSheet" role="dialog" aria-modal="true" aria-labelledby="qT">
+  <div class="grab"><i></i></div>
+  <div class="in">
+    <h3 class="jt" id="qT">Friends without the app?</h3>
+    <p class="jp">They can play in their phone's browser. Point their camera here.</p>
+    <div class="qrBox" id="qr"></div>
+    <div class="url" id="url"></div>
+    <button class="btn btn-go" id="copy" type="button">Share link</button>
+    <button class="btn btn-alt" type="button" data-close>Close</button>
+  </div>
+</div>
+
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tap=()=>{ try{ navigator.vibrate&&navigator.vibrate(10); }catch(e){} };
+
+// Bundled copy of the web menu's game list; refreshed from GitHub Pages below so new games show up without an app update
 let GAMES=[{"name": "Chameleon", "cat": "anytime", "color": "#2f4a3a", "mark": "<svg viewBox=\"0 0 120 84\"><g stroke=\"#e6d6b0\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M6 74 Q60 66 116 74\"/><path d=\"M44 58 L41 71 M58 59 L60 71 M80 58 L78 70 M94 54 L97 69\"/><path d=\"M40 56 C14 60 8 42 18 34 C28 26 40 36 32 44 C28 48 22 45 24 40\"/><path d=\"M38 50 C40 30 64 20 86 26 C98 29 108 38 110 46 C106 54 96 57 86 57 L46 59 C40 59 37 56 38 50Z\"/><path d=\"M60 24 L64 17 L70 22 L76 16 L80 24\"/><circle cx=\"94\" cy=\"40\" r=\"7\"/><\/g><circle cx=\"95.5\" cy=\"40\" r=\"2.8\" fill=\"#e6d6b0\"/><\/svg>", "tag": "Everyone knows the secret word except one bluffer.", "chips": ["3–20 players", "10–20 min", "Everyone's phone"], "steps": ["One person hosts and reads out a 4-letter code. Everyone joins with it.", "Press and hold your card to see the secret word. The chameleon only sees the category.", "Go around the circle giving one-word clues, then point at who you think is bluffing."]}, {"name": "Who's Thankful For That?", "cat": "thanksgiving", "color": "#8e2638", "mark": "<svg viewBox=\"0 0 64 64\"><path d=\"M44 8C36 22 26 40 18 58\" fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2\" stroke-linecap=\"round\"/><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"1.8\"><ellipse cx=\"44.5\" cy=\"7.5\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(22 44.5 7.5)\"/><ellipse cx=\"35.3\" cy=\"15\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(-18 35.3 15)\"/><ellipse cx=\"44.4\" cy=\"17\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(52 44.4 17)\"/><ellipse cx=\"31.1\" cy=\"23\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(-18 31.1 23)\"/><ellipse cx=\"40.2\" cy=\"25\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(52 40.2 25)\"/><ellipse cx=\"27\" cy=\"31\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(-18 27 31)\"/><ellipse cx=\"36.1\" cy=\"33\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(52 36.1 33)\"/><\/g><\/svg>", "tag": "Write what you're thankful for, then guess who wrote each one.", "chips": ["2+ players", "15–25 min", "Everyone's phone", "TV mode"], "steps": ["The host picks a prompt, like \"a small, everyday thing.\"", "Everyone secretly writes one answer on their phone.", "Answers are revealed one at a time. Vote on who wrote it, then hear why it matters to them."]}, {"name": "Gobble Minds", "cat": "thanksgiving", "color": "#97742f", "mark": "<svg viewBox=\"0 0 64 64\"><g stroke=\"#e6d6b0\" stroke-width=\"1.3\" stroke-linejoin=\"round\"><ellipse cx=\"16.2\" cy=\"35.2\" rx=\"5\" ry=\"11\" transform=\"rotate(-80 16.2 35.2)\" fill=\"none\"/><ellipse cx=\"18.1\" cy=\"30.0\" rx=\"5\" ry=\"11\" transform=\"rotate(-60 18.1 30.0)\" fill=\"none\"/><ellipse cx=\"21.7\" cy=\"25.7\" rx=\"5\" ry=\"11\" transform=\"rotate(-40 21.7 25.7)\" fill=\"none\"/><ellipse cx=\"26.5\" cy=\"23.0\" rx=\"5\" ry=\"11\" transform=\"rotate(-20 26.5 23.0)\" fill=\"none\"/><ellipse cx=\"32.0\" cy=\"22.0\" rx=\"5\" ry=\"11\" transform=\"rotate(0 32.0 22.0)\" fill=\"none\"/><ellipse cx=\"37.5\" cy=\"23.0\" rx=\"5\" ry=\"11\" transform=\"rotate(20 37.5 23.0)\" fill=\"none\"/><ellipse cx=\"42.3\" cy=\"25.7\" rx=\"5\" ry=\"11\" transform=\"rotate(40 42.3 25.7)\" fill=\"none\"/><ellipse cx=\"45.9\" cy=\"30.0\" rx=\"5\" ry=\"11\" transform=\"rotate(60 45.9 30.0)\" fill=\"none\"/><ellipse cx=\"47.8\" cy=\"35.2\" rx=\"5\" ry=\"11\" transform=\"rotate(80 47.8 35.2)\" fill=\"none\"/><ellipse cx=\"32\" cy=\"44\" rx=\"11\" ry=\"12\" fill=\"none\"/><circle cx=\"32\" cy=\"30\" r=\"6\" fill=\"none\"/><\/g><path d=\"M37 30l4 1.5-4 1.5z\" fill=\"#e6d6b0\"/><path d=\"M36 33c2 2 2 5 0 6-1-2-1-4 0-6z\" fill=\"#e6d6b0\"/><circle cx=\"34\" cy=\"28\" r=\"1.2\" fill=\"#e6d6b0\"/><path d=\"M28 55v6M36 55v6\" stroke=\"#e6d6b0\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><\/svg>", "tag": "Think like the table, or be the Odd Bird nobody matches.", "chips": ["3+ players", "15–30 min", "Everyone's phone", "TV mode"], "steps": ["The host picks a mode: match the table, or Odd Bird (be the only one).", "Everyone answers the same prompt, like \"Name a pie,\" in secret.", "The host merges matching answers, then scores. Watch out for the turkey!"]}, {"name": "Scribble Telephone", "cat": "anytime", "color": "#2f5d8a", "mark": "<svg viewBox=\"0 0 64 64\"><path d=\"M8 50c6-8 10 4 16-4s8-14 14-8 6 12 12 6\" fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><g stroke=\"#e6d6b0\" stroke-width=\"2\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M40 8l10 10-20 20-12 3 3-12z\"/><path d=\"M36 12l10 10\"/><\/g><\/svg>", "tag": "Draw it, guess it, pass it on, and watch it all go wrong.", "chips": ["3+ players", "15–25 min", "Everyone's phone", "TV mode"], "steps": ["Everyone writes a short phrase to start their own chain.", "Phones pass each chain along: the next person draws it, the next guesses the drawing.", "Each person reveals their own chain, then everyone votes for a favorite. Play 1–3 rounds."]}, {"name": "Fast Finger Trivia", "cat": "anytime", "color": "#5e3a5a", "mark": "<svg viewBox=\"0 0 64 64\"><path d=\"M36 8 L18 36 h13 l-4 20 l19-28 h-13 z\" fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><path d=\"M12 22l-4-2M10 32H5M52 22l4-2M54 32h5\" stroke=\"#e6d6b0\" stroke-width=\"2\" stroke-linecap=\"round\"/><\/svg>", "tag": "Know it? Tap it fast. Right answers score, and faster right answers score more.", "chips": ["2+ players", "10–20 min", "Everyone's phone", "TV mode"], "steps": ["The host picks categories: Bible, holidays, food, geography, science, history, sports, or movies & games.", "A question pops up on every phone with four answers. Tap the right one fast for up to 1,000 points.", "Build a streak for bonus points. Most points after the last question wins."]}, {"name": "Inside Job", "cat": "anytime", "color": "#3d3d5c", "mark": "<svg viewBox=\"0 0 120 84\"><g stroke=\"#e6d6b0\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M14 36 C22 22 44 20 60 30 C76 20 98 22 106 36 C102 54 82 62 70 52 C66 49 63 46 60 46 C57 46 54 49 50 52 C38 62 18 54 14 36Z\"/><path d=\"M14 36 C8 34 5 30 4 25 M106 36 C112 34 115 30 116 25\"/><ellipse cx=\"38\" cy=\"38\" rx=\"9\" ry=\"6\"/><ellipse cx=\"82\" cy=\"38\" rx=\"9\" ry=\"6\"/><\/g><\/svg>", "tag": "Everyone knows the secret location except the Mole.", "chips": ["3–12 players", "10–20 min", "Everyone's phone"], "steps": ["One person hosts and reads out a 4-letter code. Everyone joins with it.", "Press and hold your card to see the location and your role. The Mole doesn't know where you are.", "Take turns asking sneaky questions, then vote on the Mole. The Mole wins by guessing the location or dodging the vote."]}, {"name": "White Elephant Bluff", "cat": "christmas", "color": "#a8432f", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.2\" stroke-linejoin=\"round\"><rect x=\"14\" y=\"28\" width=\"36\" height=\"26\" rx=\"2\"/><rect x=\"11\" y=\"20\" width=\"42\" height=\"9\" rx=\"2\"/><path d=\"M32 20v34\"/><path d=\"M32 20c-4-9-15-9-12-2 2 4 8 3 12 2zM32 20c4-9 15-9 12-2-2 4-8 3-12 2z\"/><\/g><\/svg>", "tag": "Bid on mystery gifts. Your elf whispers what each is worth, but some elves lie.", "chips": ["3+ players", "10–20 min", "Everyone's phone", "TV mode"], "steps": ["Everyone starts with 100 Jingle Bucks. A wrapped gift comes up, and your phone shows a secret tip on what it's worth.", "Some tips are true and some are fake. Talk it up, bluff, then bid in secret. Highest bid wins and pays.", "The gift is unwrapped and everyone's tip is shown. Leftover Jingle Bucks plus your gifts is your score."]}, {"name": "Naughty or Nice", "cat": "christmas", "color": "#6e2a3a", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 12h24v40H20z\"/><path d=\"M25 22l3 3 5-5M25 40l3 3 5-5\"/><path d=\"M25 30l6 6M31 30l-6 6\"/><path d=\"M37 23h3M37 33h3M37 41h3\"/></g><\/svg>", "tag": "Confess anonymously, then guess how naughty the room really is.", "chips": ["3+ players", "10–15 min", "Everyone's phone", "TV mode"], "steps": ["A Christmas confession comes up, like \"I've re-gifted a present.\"", "Secretly tap Naughty if you've done it or Nice if you haven't, then guess how many said Naughty.", "Only the total is revealed. Exactly right scores 3, off by one scores 1."]}, {"name": "Dirty Santa Dice", "cat": "christmas", "color": "#8e2638", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M32 6l24 17-9 28H17L8 23z\"/><path d=\"M32 18l12 9-5 14H25l-5-14z\"/><path d=\"M32 6v12M56 23l-12 4M47 51l-8-10M17 51l8-10M8 23l12 4\"/></g><\/svg>", "tag": "A 12-sided die for your gift exchange: steal, swap, pass and more.", "chips": ["Any group", "One phone or the TV", "No sign-in"], "steps": ["To start, everyone picks a wrapped gift at random and sits in a circle.", "On your turn, roll the die and do what it says: steal a gift, swap, pass, and more.", "Pick Dirty Santa, Kind Santa (no stealing) or Total Chaos, or write your own 12 actions."], "link": "dice/", "linkText": "Open the dice"}, {"name": "Higher or Lower", "cat": "faith", "color": "#2f5d8a", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 32V14M13 22l9-9 9 9\"/><path d=\"M42 32v18M33 42l9 9 9-9\"/></g><\/svg>", "tag": "Bible numbers, head to head: is the next one higher or lower?", "chips": ["2+ players", "10–15 min", "Everyone's phone", "TV mode"], "steps": ["A Bible fact and its number are showing, like \"Adam's age when he died: 930 years.\"", "A new fact comes up with its number hidden. Tap Higher or Lower fast for up to 1,000 points.", "See the real number and the verse, then that fact becomes the next one to beat. Most points wins."]}, {"name": "Timeline", "cat": "faith", "color": "#6b5a2e", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M10 32h44\"/><circle cx=\"16\" cy=\"32\" r=\"4\"/><circle cx=\"32\" cy=\"32\" r=\"4\"/><circle cx=\"48\" cy=\"32\" r=\"4\"/><path d=\"M16 24v-8M32 40v8M48 24v-8\"/></g><\/svg>", "tag": "Put Bible events in order, earliest to latest.", "chips": ["2+ players", "10–20 min", "Everyone's phone", "TV mode"], "steps": ["Each round, every phone gets the same 4 or 5 Bible events, shuffled.", "Tap them in from earliest to latest, then lock it in. 100 points for each one in the right spot.", "Get the whole order right for a speed bonus. The reveal shows the real order with the verses."]}];
-const chev='<svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5" fill="none" stroke="#2f4a3a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-/* Categories. Give a game a "cat" above to file it here.
-   Seasonal categories have a date window [startMonth, startDay, endMonth, endDay] (months 1–12).
-   While a window is open, that category moves to the top and gets an "In season" tag.
-   The rest of the year it sits after "Anytime". A category with no games is hidden. */
 const CATS=[
   {id:"anytime",name:"Anytime",blurb:"Good for any night of the year."},
   {id:"faith",name:"Faith",blurb:"Bible games for small groups and church nights."},
@@ -171,51 +224,127 @@ const CATS=[
   {id:"thanksgiving",name:"Thanksgiving",blurb:"Made for the Thanksgiving table, and fine any time you're counting blessings.",win:[11,1,11,30]},
   {id:"christmas",name:"Christmas",blurb:"For Christmas parties and New Year's.",win:[12,1,1,6]}
 ];
-const inSeason=(w,d=new Date())=>{
-  if(!w) return false;
-  const n=(d.getMonth()+1)*100+d.getDate(), a=w[0]*100+w[1], b=w[2]*100+w[3];
-  return a<=b ? (n>=a&&n<=b) : (n>=a||n<=b); // windows can wrap past New Year
-};
-// links on the web menu are relative to GitHub Pages or point at the games site; in the app they are local
+// Where each game lives on this site (the web menu doesn't list paths)
+const PATHS={"Chameleon":"/chameleon/","Who's Thankful For That?":"/","Gobble Minds":"/gobble/","Scribble Telephone":"/scribble/","Fast Finger Trivia":"/trivia/","Inside Job":"/insidejob/","White Elephant Bluff":"/elephant/","Naughty or Nice":"/naughty/","Dirty Santa Dice":"/dice/","Higher or Lower":"/higher/","Timeline":"/timeline/"};
 const appLink=l=>/^https?:/.test(l)?l.replace(/^https:\/\/thankful-ebon\.vercel\.app/,""):"/"+l.replace(/^\.?\//,"");
-const card=g=>`<details class="g"><summary><span class="dot" style="background:${g.color}" aria-hidden="true">${g.mark}</span><span><b>${esc(g.name)}</b><span class="t">${esc(g.tag)}</span></span>${chev}</summary><div class="body"><div class="chips">${g.chips.map(c=>`<span>${esc(c)}</span>`).join("")}</div><ol>${g.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>${g.link?`<a class="open" href="${esc(appLink(g.link))}">${esc(g.linkText||"Open")} ›</a>`:""}</div></details>`;
-function render(){
-const groups=CATS.map((c,i)=>({...c,i,now:inSeason(c.win),list:GAMES.filter(g=>(g.cat||"anytime")===c.id)}))
-  .filter(c=>c.list.length)
-  .sort((a,b)=>(b.now-a.now)||((a.id!=="anytime")-(b.id!=="anytime"))||(a.i-b.i));
-$("games").innerHTML=groups.map(c=>`<section class="cat${c.now?" now":""}" aria-labelledby="cat-${c.id}"><div class="catHead"><h2 id="cat-${c.id}">${esc(c.name)}</h2>${c.now?'<span class="season">In season</span>':""}<span class="count">${c.list.length} game${c.list.length>1?"s":""}</span></div><p class="blurb">${esc(c.blurb)}</p><div class="list">${c.list.map(card).join("")}</div></section>`).join("");
+const pathOf=g=>PATHS[g.name]||(g.link?appLink(g.link):null);
+const soloOnly=g=>!!g.link;   // games with their own link (the dice) aren't part of party mode
 
+const inSeason=(w,d=new Date())=>{ if(!w) return false; const n=(d.getMonth()+1)*100+d.getDate(),a=w[0]*100+w[1],b=w[2]*100+w[3]; return a<=b?(n>=a&&n<=b):(n>=a||n<=b); };
+const h=new Date().getHours();
+$("hi").textContent=h<12?"Good morning! Ready to play?":h<17?"Party games for any get-together":"Good evening! Game night?";
+
+// ---------- recent games (this phone only)
+const RKEY="gn-recent-v1";
+const recent=()=>{ try{ return JSON.parse(localStorage.getItem(RKEY)||"[]"); }catch(e){ return []; } };
+const remember=name=>{ try{ localStorage.setItem(RKEY,JSON.stringify([name,...recent().filter(n=>n!==name)].slice(0,6))); }catch(e){} };
+
+let cat="all";
+function groups(){
+  return CATS.map((c,i)=>({...c,i,now:inSeason(c.win),list:GAMES.filter(g=>(g.cat||"anytime")===c.id)}))
+    .filter(c=>c.list.length)
+    .sort((a,b)=>(b.now-a.now)||((a.id!=="anytime")-(b.id!=="anytime"))||(a.i-b.i));
+}
+const tile=(g,k)=>{
+  const tv=g.chips.some(c=>/TV/i.test(c));
+  const who=g.chips[0]||"";
+  return `<button class="gc press" type="button" data-g="${esc(g.name)}" style="animation-delay:${Math.min(k,8)*40}ms"><span class="art" style="background:${g.color}">${g.mark}${tv?'<span class="tv">TV</span>':""}</span><span class="tx"><b>${esc(g.name)}</b><span class="t">${esc(g.tag)}</span><span class="meta">${esc(who)}${g.chips[1]?`<i></i>${esc(g.chips[1])}`:""}</span></span></button>`;
+};
+function render(){
+  const G=groups();
+  if(cat!=="all"&&!G.some(c=>c.id===cat)) cat="all";
+  $("chips").innerHTML=[`<button class="chip${cat==="all"?" on":""}" data-c="all" role="tab" aria-selected="${cat==="all"}">All <span class="n">${GAMES.length}</span></button>`]
+    .concat(G.map(c=>`<button class="chip${cat===c.id?" on":""}" data-c="${c.id}" role="tab" aria-selected="${cat===c.id}">${c.now?'<span class="sea" aria-hidden="true"></span>':""}${esc(c.name)} <span class="n">${c.list.length}</span></button>`)).join("");
+  let k=0;
+  $("games").innerHTML=G.filter(c=>cat==="all"||c.id===cat).map(c=>`<section class="catBlock"><div class="sh"><h2>${esc(c.name)}</h2>${c.now?'<span class="season">In season</span>':""}</div><p class="blurb">${esc(c.blurb)}</p><div class="grid">${c.list.map(g=>tile(g,k++)).join("")}</div></section>`).join("");
+  const R=recent().map(n=>GAMES.find(g=>g.name===n)).filter(Boolean);
+  $("recent").hidden=!R.length;
+  $("rrow").innerHTML=R.map(g=>`<a class="rc press" href="${esc(pathOf(g)||"/party/")}" data-play="${esc(g.name)}"><span class="d" style="background:${g.color}">${g.mark}</span><b>${esc(g.name)}</b></a>`).join("");
 }
 render();
-// Pull the game list from the web menu (GitHub Pages) so new games appear without an app update
-fetch("https://mburleson33.github.io/games/",{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
-  const m=t.match(/const GAMES=(\[[\s\S]*?\}\]);/); if(!m) return;
-  const fresh=JSON.parse(m[1]); if(!Array.isArray(fresh)||!fresh.length) return;
-  const open=[...document.querySelectorAll("#games details[open] b")].map(b=>b.textContent);
-  GAMES=fresh; render();
-  document.querySelectorAll("#games details").forEach(d=>{ if(open.includes(d.querySelector("b").textContent)) d.open=true; });
-}).catch(()=>{});
-$("code").addEventListener("input",e=>{ e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,""); $("err").textContent=""; });
-$("joinForm").addEventListener("submit",e=>{
+
+$("chips").addEventListener("click",e=>{
+  const b=e.target.closest(".chip"); if(!b||b.dataset.c===cat) return;
+  tap(); cat=b.dataset.c; render();
+  b.scrollIntoView&&$("chips").querySelector(`[data-c="${cat}"]`).scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
+  const top=$("games").getBoundingClientRect().top+scrollY-70;
+  if(scrollY>top) scrollTo({top,behavior:"smooth"});
+});
+document.addEventListener("click",e=>{ const a=e.target.closest("[data-play]"); if(a) remember(a.dataset.play); });
+
+// ---------- sheets
+let openSheet=null;
+function show(id){
+  tap(); if(openSheet) hide(true);
+  openSheet=$(id); openSheet.classList.add("open"); $("scrim").classList.add("open");
+  openSheet.querySelector(".in").scrollTop=0;
+}
+function hide(quick){
+  if(!openSheet) return;
+  openSheet.style.transform=""; openSheet.classList.remove("open"); openSheet=null;
+  if(!quick) $("scrim").classList.remove("open");
+}
+$("scrim").onclick=()=>hide();
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") hide(); });
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>hide());
+// drag a sheet down by its handle to close it
+document.querySelectorAll(".sheet .grab").forEach(gr=>{
+  let y0=null,dy=0; const sh=gr.parentNode;
+  gr.addEventListener("pointerdown",e=>{ y0=e.clientY; dy=0; sh.style.transition="none"; gr.setPointerCapture(e.pointerId); });
+  gr.addEventListener("pointermove",e=>{ if(y0===null) return; dy=Math.max(0,e.clientY-y0); sh.style.transform=`translateY(${dy}px)`; });
+  const end=()=>{ if(y0===null) return; sh.style.transition=""; y0=null; if(dy>90) hide(); else sh.style.transform=""; };
+  gr.addEventListener("pointerup",end); gr.addEventListener("pointercancel",end);
+});
+
+// game details
+$("games").addEventListener("click",e=>{
+  const b=e.target.closest(".gc"); if(!b) return;
+  const g=GAMES.find(x=>x.name===b.dataset.g); if(!g) return;
+  const p=pathOf(g);
+  $("gIn").innerHTML=`<div class="gHead"><span class="d" style="background:${g.color}">${g.mark}</span><div><h3 id="gName">${esc(g.name)}</h3><p>${esc(g.tag)}</p></div></div>
+    <div class="tags">${g.chips.map(c=>`<span>${esc(c)}</span>`).join("")}</div>
+    <ol class="steps">${g.steps.map(s=>`<li><span>${esc(s)}</span></li>`).join("")}</ol>
+    ${soloOnly(g)
+      ? `<a class="btn btn-go" href="${esc(p)}" data-play="${esc(g.name)}">${esc(g.linkText||"Open")}</a>`
+      : `<a class="btn btn-go" href="/party/" data-play="${esc(g.name)}">Host a game night<span class="s">Pick ${esc(g.name)} once everyone's in, and switch games anytime</span></a>${p?`<a class="btn btn-alt" href="${esc(p)}" data-play="${esc(g.name)}">Play just this game</a>`:""}`}
+    <button class="btn btn-alt" type="button" data-close>Close</button>`;
+  $("gIn").querySelector("[data-close]").onclick=()=>hide();
+  show("gSheet");
+});
+
+// join: four letter boxes over one hidden input
+const boxes=[...$("boxes").querySelectorAll("span")];
+const paintBoxes=()=>{ const v=$("code").value; boxes.forEach((s,i)=>{ s.textContent=v[i]||""; s.classList.toggle("full",!!v[i]); s.classList.toggle("cur",i===Math.min(v.length,3)&&document.activeElement===$("code")); }); };
+$("joinBtn").onclick=()=>{ $("code").value=""; $("err").textContent=""; paintBoxes(); show("jSheet"); setTimeout(()=>$("code").focus(),320); };
+$("code").addEventListener("input",e=>{ e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4); $("err").textContent=""; if(e.target.value.length) tap(); paintBoxes(); });
+$("code").addEventListener("focus",paintBoxes); $("code").addEventListener("blur",paintBoxes);
+$("jForm").addEventListener("submit",e=>{
   e.preventDefault();
-  const c=$("code").value.trim();
-  if(c.length!==4){ $("err").textContent="Type the 4-letter code your host gave you."; $("code").focus(); return; }
+  const c=$("code").value;
+  if(c.length!==4){ $("err").textContent="Type all 4 letters of the code."; $("boxes").classList.remove("shake"); void $("boxes").offsetWidth; $("boxes").classList.add("shake"); $("code").focus(); return; }
   location.href=`/party/?code=${c}`;
 });
 
+// QR for friends playing in a browser
 const here="https://link33.vercel.app/games";
-$("share").onclick=()=>{
+$("qrBtn").onclick=()=>{
   $("url").textContent=here.replace(/^https?:\/\//,"");
-  try{const q=qrcode(0,"M");q.addData(here);q.make();$("qr").innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true});}
-  catch(e){$("qr").innerHTML="<p style='margin:0;padding:20px'>The QR code couldn't load. Share the link below.</p>";}
-  $("scrim").classList.add("open");$("close").focus();
+  try{ const q=qrcode(0,"M"); q.addData(here); q.make(); $("qr").innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true}); }
+  catch(e){ $("qr").innerHTML="<p style='margin:0;padding:20px'>The QR code couldn't load. Share the link below.</p>"; }
+  show("qSheet");
 };
-const close=()=>$("scrim").classList.remove("open");
-$("close").onclick=close;
-$("scrim").onclick=e=>{if(e.target===$("scrim"))close();};
-document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
-$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(here);$("copy").textContent="Copied!";}catch(e){$("copy").textContent="Couldn't copy. Long-press the link above";}setTimeout(()=>$("copy").textContent="Copy link",1800);};
+$("copy").onclick=async()=>{ try{ await navigator.clipboard.writeText(here); if(!(window.GNNative&&GNNative.isNative)){ $("copy").textContent="Copied!"; setTimeout(()=>$("copy").textContent="Share link",1800); } }catch(e){ $("copy").textContent="Couldn't copy. Long-press the link above"; } };
+if(!(window.GNNative&&GNNative.isNative)) $("copy").textContent="Copy link";
+
+// refresh the game list from the web menu
+fetch("https://mburleson33.github.io/games/",{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+  const m=t.match(/const GAMES=(\[[\s\S]*?\}\]);/); if(!m) return;
+  const fresh=JSON.parse(m[1]); if(!Array.isArray(fresh)||!fresh.length) return;
+  if(JSON.stringify(fresh)===JSON.stringify(GAMES)) return;
+  GAMES=fresh; render();
+}).catch(()=>{});
 }
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" async></script>
 </body>
 </html>
