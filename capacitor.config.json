@@ -1,0 +1,35 @@
+{
+  "appId": "com.treetopbusiness.gamenight",
+  "appName": "Game Night",
+  "webDir": "native/www",
+  "server": {
+    "url": "https://thankful-ebon.vercel.app/app/",
+    "errorPath": "index.html",
+    "allowNavigation": [
+      "thankful-ebon.vercel.app"
+    ]
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f5eee2",
+    "limitsNavigationsToAppBoundDomains": false,
+    "scheme": "Game Night"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1000,
+      "launchAutoHide": true,
+      "backgroundColor": "#f5eee2",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#f5eee2",
+      "overlaysWebView": true
+    }
+  },
+  "android": {
+    "backgroundColor": "#f5eee2",
+    "allowMixedContent": false
+  }
+}

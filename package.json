@@ -1,0 +1,26 @@
+{
+  "name": "game-night",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Game Night party games. The web games deploy to Vercel; ios/ and android/ wrap the live site with Capacitor.",
+  "scripts": {
+    "cap:sync": "cap sync",
+    "cap:assets": "capacitor-assets generate --ios --android"
+  },
+  "dependencies": {
+    "@capacitor-community/keep-awake": "^9.0.0",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/share": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0"
+  }
+}

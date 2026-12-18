@@ -1,0 +1,80 @@
+name: Android → Google Play
+
+# Run by hand from GitHub → Actions → "Android → Google Play" → Run workflow.
+# Builds a signed Android App Bundle (.aab) for Game Night.
+# - Always: the .aab is attached to the run (Summary → Artifacts) for a manual upload in Play Console.
+# - Once PLAY_SERVICE_ACCOUNT_JSON is set (after the first manual upload): it also uploads to the
+#   Internal testing track automatically.
+on:
+  push:
+    branches: [native-app]   # TEMP: test build before merge
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version shown in Google Play (e.g. 1.0)'
+        required: true
+        default: '1.0'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VERSION_NAME: ${{ inputs.version || '1.0' }}
+      VERSION_CODE: ${{ github.run_number }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: upload
+      HAS_PLAY_KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install packages and sync the native project
+        run: |
+          npm ci
+          npx cap sync android
+
+      - name: Add the upload key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.p12"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.p12" >> "$GITHUB_ENV"
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 is not set, so this bundle is unsigned and Google Play will not accept it."
+          fi
+
+      - name: Build the app bundle
+        working-directory: android
+        run: ./gradlew --no-daemon bundleRelease
+
+      - name: Attach the bundle to this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-night-${{ inputs.version || 'test' }}-${{ github.run_number }}
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 14
+
+      - name: Upload to Google Play (internal testing)
+        if: env.HAS_PLAY_KEY == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.treetopbusiness.gamenight
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          track: internal
+          status: completed
+
+      - name: Clean up key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.p12"

@@ -48,6 +48,8 @@
   sc.innerHTML = `<div class="idlg" role="dialog" aria-modal="true" aria-labelledby="iT"><h2 id="iT">Scan to join</h2><p id="iP">Point a phone camera at the code.</p><div class="iqr" id="iQr"></div><div class="icode" id="iCode"></div><div class="iurl" id="iUrl"></div><button class="ib ig" type="button" id="iCopy">Copy link</button><button class="ib iq" type="button" id="iClose">Close</button></div>`;
   document.body.appendChild(sc);
   const $ = id => document.getElementById(id);
+  const COPY = window.GNNative && window.GNNative.isNative ? "Share link" : "Copy link";   // in the app it opens the share sheet
+  $("iCopy").textContent = COPY;
 
   const current = () => {
     if (window.PARTY && window.PARTY.code) return { code: window.PARTY.code, url: `${location.origin}/party/?code=${window.PARTY.code}`, party: true };
@@ -72,8 +74,8 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape") sc.classList.remove("open"); });
   $("iCopy").onclick = async () => {
     const c = current(); if (!c) return;
-    try { await navigator.clipboard.writeText(c.url); $("iCopy").textContent = "Copied!"; } catch (e) { $("iCopy").textContent = "Couldn't copy. Share the code instead"; }
-    setTimeout(() => $("iCopy").textContent = "Copy link", 1800);
+    try { await navigator.clipboard.writeText(c.url); if (COPY === "Copy link") $("iCopy").textContent = "Copied!"; } catch (e) { $("iCopy").textContent = "Couldn't copy. Share the code instead"; }
+    setTimeout(() => $("iCopy").textContent = COPY, 1800);
   };
   // show the pill only while this phone is actually in a room
   const sync = () => { btn.hidden = !current(); if (!btn.hidden) place(); };
