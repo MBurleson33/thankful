@@ -27,7 +27,8 @@
     // No identity for this party on this phone: send them to the party page to join first
     location.replace(`/party/?code=${code}`); return;
   }
-  window.PARTY = isTV ? { code, tv: true, game } : { code, pid: me.pid, name: me.name, host: me.hostId === me.pid, game };
+  window.PARTY = isTV ? { code, tv: true, game } : { code, pid: me.pid, name: me.name, host: me.hostId === me.pid, game, kids: !!me.kids };
+  if (!isTV && me.kids) document.documentElement.classList.add("kids");
   if (!isTV) { try { localStorage.setItem(OKEYS[game], JSON.stringify({ pid: me.pid, name: me.name, code: "" })); } catch (e) {} }
   // stop this device from rejoining the party (keeps the name for next time)
   const forget = () => { try { const m = JSON.parse(localStorage.getItem(KEY) || "{}"); m.code = ""; m.hostId = ""; localStorage.setItem(KEY, JSON.stringify(m)); localStorage.setItem(OKEYS[game], JSON.stringify({ pid: me && me.pid, name: me && me.name, code: "" })); } catch (e) {} };

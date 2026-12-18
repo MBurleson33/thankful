@@ -257,9 +257,18 @@ textarea{font-family:var(--serif);font-style:italic;font-size:22px;line-height:1
 .pod .crown{font-size:28px;margin-bottom:-6px}
 @keyframes podUp{from{opacity:0;transform:translateY(60px)}}
 @media (prefers-reduced-motion:reduce){.pod{animation:none}}
+
+.tmHead{display:flex;align-items:center;gap:8px;margin:12px 0 2px;font-family:var(--serif);font-size:18px}
+.tmHead i{width:14px;height:14px;border-radius:50%;border:2px solid #140b45}
+.tmBlk{color:#fff !important;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+#teamBtn{margin:8px 0 0}
+
+.goal{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 16px}
+.goal button{flex:1;min-width:60px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 0;font-weight:600;cursor:pointer}
+.goal button.sel{background:var(--forest);color:#fbf6ec;border-color:var(--forest)}
 </style>
 <link rel="stylesheet" href="/night.css">
-<style id="night-scope">.sheet,.slip,.bd span,.votes button,.picker button,.rulesFab,.rulesFoot,.pick{background-image:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 45%);box-shadow:0 0 0 2px #140b45,inset 0 2px 0 rgba(255,255,255,.16),0 7px 0 -1px rgba(10,5,40,.45)}input,textarea,select{--ink:#1d1446;--muted:#6a6290;--line:rgba(20,11,69,.15);--cran:#d6284f;--forest:#1f63d1;color:var(--ink)}</style>
+<style id="night-scope">.sheet,.slip,.bd span,.votes button,.picker button,.rulesFab,.rulesFoot,.pick{background-image:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 45%);box-shadow:0 0 0 2px #140b45,inset 0 2px 0 rgba(255,255,255,.16),0 7px 0 -1px rgba(10,5,40,.45)}input,textarea,select,.goal button{--ink:#1d1446;--muted:#6a6290;--line:rgba(20,11,69,.15);--cran:#d6284f;--forest:#1f63d1;color:var(--ink)}</style>
 <script src="/native.js"></script>
 </head>
 <body>
@@ -306,6 +315,7 @@ textarea{font-family:var(--serif);font-style:italic;font-size:22px;line-height:1
     <div class="bar"><div><div class="lobbyCode" id="lCode">ABCD</div><div class="meta" id="lMeta">Everyone joins with this party code</div></div><button class="btn btn-chip" id="lLeave" type="button">Leave</button></div>
     <div class="sheet" style="margin-bottom:18px">
       <div class="rowHead"><p style="margin:0;font-family:var(--serif);font-weight:600;font-size:19px" id="lCount">Players</p><button class="btn btn-chip" id="avBtn" type="button">Change my player</button></div>
+      <button class="btn btn-quiet hidden" id="teamBtn" type="button">Switch my team</button>
       <ul class="plist" id="lList"></ul>
     </div>
     <div class="sheet standings hidden" id="lStand" style="margin-bottom:18px">
@@ -314,6 +324,14 @@ textarea{font-family:var(--serif);font-style:italic;font-size:22px;line-height:1
       <ol class="stand" id="lStandList"></ol>
     </div>
     <div id="lHost" class="hidden">
+      <div class="sheet" style="margin-bottom:18px">
+        <div class="lbl">Kids mode</div>
+        <div class="goal" id="kidsSel"><button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></div>
+        <p class="hint" style="margin:4px 0 12px">Easier questions, more time and bigger text in every game.</p>
+        <div class="lbl">Teams</div>
+        <div class="goal" id="teamSel"><button type="button" data-v="0">Off</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button></div>
+        <p class="hint" style="margin:4px 0 0">For big groups. Everyone still plays on their own phone, and the night's points go to their team.</p>
+      </div>
       <h2 style="font-size:22px;margin:0 0 10px">Pick a game</h2>
       <div class="picks" id="picks"></div>
       <button class="btn startBtn" id="lStart" type="button" disabled>Pick a game to start</button>
@@ -338,6 +356,8 @@ const PHONE=g=>g==="thankful"?"/":`/${g}/`;
 const VIEWS=["vStart","vLobby","vPodium"];
 const AVATARS=["🦊","🐻","🐼","🐨","🐯","🦁","🐸","🐵","🦉","🐧","🐢","🐙","🦄","🐝","🐶","🐱"];
 const AVC=["#ff6f92","#5aa8ff","#ffd44d","#6fe07a","#b48cff","#ff9f43","#3fd0c9","#ff7ad9"];
+const TEAMS=[{n:"Red",c:"#ff4f7b"},{n:"Blue",c:"#2f8cff"},{n:"Gold",c:"#ffc93c"},{n:"Green",c:"#2fb54a"}];
+const teamAv=t=>`<span class="av" style="background:${TEAMS[t].c}" aria-hidden="true">${["🔥","🌊","⭐","🍀"][t]}</span>`;
 const avHTML=a=>`<span class="av" style="background:${AVC[(a&&a.c)||0]}" aria-hidden="true">${(a&&a.e)||"🙂"}</span>`;
 function show(id){ VIEWS.forEach(v=>$(v).classList.toggle("hidden",v!==id)); document.body.classList.toggle("compact",id!=="vStart"); window.scrollTo(0,0); }
 function dialog(title,text,buttons){
@@ -445,6 +465,15 @@ $("avBtn").onclick=()=>{
   avPicker($("avPick2"),$("avCols2"),()=>{ clearTimeout(window._avT); window._avT=setTimeout(()=>api({action:"avatar",av:M.av}),400); });
 };
 $("podMore").onclick=()=>api({action:"more"});
+$("kidsSel").querySelectorAll("button").forEach(b=>b.onclick=()=>api({action:"kids",on:b.dataset.v==="1"}));
+$("teamSel").querySelectorAll("button").forEach(b=>b.onclick=()=>api({action:"teams",n:+b.dataset.v}));
+$("teamBtn").onclick=()=>{ const me=V.players.find(p=>p.id===M.pid); const n=V.room.teams; if(!me||!n) return;
+  dialog("Switch teams",`You're on the ${TEAMS[me.tm].n} team.`,TEAMS.slice(0,n).map((t,i)=>({label:`${t.n} team`+(i===me.tm?" (yours)":""),cls:i===me.tm?"btn-quiet":"btn-go",go:()=>{ if(i!==me.tm) api({action:"team",tm:i}); }}))); };
+// team standings: each team's average party points, so team size doesn't decide it
+function teamRows(j){
+  const n=j.room.teams, T=j.room.totals||{};
+  return TEAMS.slice(0,n).map((t,i)=>{ const m=j.players.filter(p=>p.tm===i); const sum=m.reduce((a,p)=>a+(T[p.id]||0),0); return {team:i,name:`${t.n} team`,n:m.length,pts:m.length?Math.round(sum/m.length*10)/10:0}; }).sort((a,b)=>b.pts-a.pts);
+}
 $("podClose").onclick=()=>dialog("Close the party?",`Everyone's phone goes back to the start screen, and party ${M.code} closes.`,[
   {label:"Close it",cls:"btn-hot",go:async()=>{ try{ await call("POST",{action:"end",pid:M.pid,code:M.code}); }catch(e){} stop(); }},{label:"Not yet",cls:"btn-quiet"}]);
 const NAMEOF=id=>(GAMES.find(g=>g.id===id)||{name:id}).name;
@@ -454,17 +483,19 @@ function standings(j){
 }
 function standHTML(rows){
   let place=0;
-  return rows.map((p,i)=>{ if(i>0&&p.pts<rows[i-1].pts) place=i; return `<li class="${p.id===M.pid?"me":""}"><span class="r">${place+1}</span>${avHTML(p.av)}<span class="n">${esc(p.name)}${p.id===M.pid?" (you)":""}</span><span class="p">${p.pts}</span></li>`; }).join("");
+  return rows.map((p,i)=>{ if(i>0&&p.pts<rows[i-1].pts) place=i;
+    if("team" in p) return `<li><span class="r">${place+1}</span>${teamAv(p.team)}<span class="n">${esc(p.name)} <small style="opacity:.7">(${p.n})</small></span><span class="p">${p.pts}</span></li>`;
+    return `<li class="${p.id===M.pid?"me":""}"><span class="r">${place+1}</span>${avHTML(p.av)}<span class="n">${esc(p.name)}${p.id===M.pid?" (you)":""}</span><span class="p">${p.pts}</span></li>`; }).join("");
 }
 let podShown=false;
 function podium(j){
-  const rows=standings(j), host=j.room.hostId===M.pid;
+  const teams=!!j.room.teams, rows=teams?teamRows(j):standings(j), host=j.room.hostId===M.pid;
   const top=rows.slice(0,3);
-  $("mvpName").textContent=top[0]&&top[0].pts?`${top[0].name} is the MVP!`:"Thanks for playing!";
-  const slot=(p,n)=>p?`<div class="pod p${n}">${n===1?'<span class="crown" aria-hidden="true">👑</span>':""}${avHTML(p.av)}<b>${esc(p.name)}</b><div class="blk">${p.pts}</div></div>`:"<div></div>";
+  $("mvpName").textContent=top[0]&&top[0].pts?(teams?`The ${top[0].name} wins!`:`${top[0].name} is the MVP!`):"Thanks for playing!";
+  const slot=(p,n)=>p?`<div class="pod p${n}">${n===1?'<span class="crown" aria-hidden="true">👑</span>':""}${teams?teamAv(p.team):avHTML(p.av)}<b>${esc(p.name)}</b><div class="blk">${p.pts}</div></div>`:"<div></div>";
   const ph=slot(top[1],2)+slot(top[0],1)+slot(top[2],3);
   if($("podium").dataset.h!==ph){ $("podium").dataset.h=ph; $("podium").innerHTML=ph; }
-  $("podList").innerHTML=standHTML(rows);
+  $("podList").innerHTML=standHTML(teams?standings(j):rows);
   $("podHost").classList.toggle("hidden",!host); $("podWait").classList.toggle("hidden",host);
   if(!podShown){ podShown=true; setTimeout(()=>{ if(window.leafBurst) leafBurst($("podium"),40); if(navigator.vibrate) navigator.vibrate([30,60,30]); },1200); }
 }
@@ -487,7 +518,16 @@ function apply(j){
   $("lHost").classList.toggle("hidden",!host); $("lWait").classList.toggle("hidden",host);
   const rows=standings(j);
   $("lStand").classList.toggle("hidden",!rows.some(p=>p.pts));
-  $("lStandList").innerHTML=standHTML(rows);
+  $("lStandList").innerHTML=(r.teams?standHTML(teamRows(j)):"")+standHTML(rows);
+  M.kids=!!r.kids; save();
+  document.documentElement.classList.toggle("kids",!!r.kids);
+  $("kidsSel").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",(x.dataset.v==="1")===!!r.kids));
+  $("teamSel").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",+x.dataset.v===(r.teams||0)));
+  $("teamBtn").classList.toggle("hidden",!r.teams);
+  if(r.teams){
+    $("lList").innerHTML=TEAMS.slice(0,r.teams).map((t,i)=>`<li class="tmHead"><i style="background:${t.c}"></i>${t.n} team</li>`+j.players.filter(p=>p.tm===i).map(p=>`<li>${avHTML(p.av)}<span class="nm">${esc(p.name)}</span>${p.id===r.hostId?'<span class="badge">Host</span>':""}${p.id===M.pid?'<span class="me">You</span>':""}${host&&p.id!==r.hostId?`<button class="rm" type="button" data-k="${p.id}">Remove</button>`:""}</li>`).join("")).join("");
+  $("lList").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ const n=(j.players.find(p=>p.id===b.dataset.k)||{}).name; dialog(`Remove ${n}?`,"Use this if someone joined twice or left.",[{label:"Remove",cls:"btn-hot",go:()=>api({action:"kick",who:b.dataset.k})},{label:"Cancel",cls:"btn-quiet"}]); });
+  }
   const Q=r.queue||[];
   $("lUp").classList.toggle("hidden",!Q.length);
   $("lUpList").innerHTML=Q.map((g,i)=>`<li><span>${esc(NAMEOF(g))}</span><button type="button" data-qi="${i}" aria-label="Remove ${esc(NAMEOF(g))}">Remove</button></li>`).join("");

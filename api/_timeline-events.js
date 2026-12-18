@@ -75,5 +75,22 @@ const CATS = {
     ["Paul is shipwrecked on Malta", 210, "Acts 27-28"],
     ["Paul arrives in Rome", 211, "Acts 28"],
   ] },
+  kids: { name: "Kids", events: [
+    ["God makes the world", 1, "Genesis 1"],
+    ["Adam and Eve live in the Garden of Eden", 2, "Genesis 2"],
+    ["Noah builds the ark", 4, "Genesis 6"],
+    ["Joseph gets a coat of many colors", 11, "Genesis 37"],
+    ["Baby Moses floats in a basket on the river", 13, "Exodus 2"],
+    ["Moses parts the Red Sea", 16, "Exodus 14"],
+    ["The walls of Jericho fall down", 22, "Joshua 6"],
+    ["David beats Goliath", 28, "1 Samuel 17"],
+    ["Jonah is swallowed by a big fish", 34, "Jonah 1"],
+    ["Daniel in the lions' den", 38, "Daniel 6"],
+    ["Jesus is born in Bethlehem", 101, "Luke 2"],
+    ["Jesus feeds 5,000 people", 108, "Matthew 14"],
+    ["Jesus rides into Jerusalem on a donkey", 112, "Matthew 21"],
+    ["Jesus rises from the dead", 116, "Matthew 28"],
+    ["Jesus goes up to heaven", 117, "Acts 1"],
+  ] },
 };
 module.exports = { CATS };

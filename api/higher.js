@@ -12,7 +12,8 @@ const P = "higher:";
 const CODE_RE = /^[A-Z]{4}$/;
 const READY_MS = 3500;       // "get ready" countdown before each question
 const GRACE_MS = 600;        // network slack after the timer hits zero
-const CAT_IDS = Object.keys(CATS);
+const CAT_IDS = Object.keys(CATS).filter(c => c !== "kids");   // Kids is chosen with the Kids mode switch
+const roundSecs = room => room.kids ? Math.min(60, Math.round(room.secs * 1.5)) : room.secs;
 
 async function redis(cmds) {
   const r = await fetch(`${URL_}/pipeline`, {
@@ -35,7 +36,7 @@ const fact = id => { const [c, i] = id.split(":"); const [text, v, unit, ref] = 
 // Build this game's chain of facts from the chosen categories, skipping ones this room has already seen.
 // deck[0] is the opening card; each round compares deck[qi+1] with deck[qi]. Neighbors never tie.
 function buildDeck(room) {
-  const cats = (room.cats && room.cats.length ? room.cats : CAT_IDS).filter(c => CATS[c]);
+  const cats = room.kids ? ["kids"] : (room.cats && room.cats.length ? room.cats : CAT_IDS).filter(c => CATS[c] && c !== "kids");
   const all = cats.flatMap(c => CATS[c].facts.map((_, i) => `${c}:${i}`));
   const need = room.count + 1;
   const seen = new Set(room.seen || []);
@@ -55,7 +56,7 @@ function loadQuestion(room) {
   const a = fact(room.deck[room.qi]), id = room.deck[room.qi + 1], b = fact(id);
   room.cur = { id, cat: b.cat, anchor: a, card: b, correct: b.v > a.v ? 0 : 1 };
   room.qAt = Date.now() + READY_MS;
-  room.qEnd = room.qAt + room.secs * 1000;
+  room.qEnd = room.qAt + roundSecs(room) * 1000;
   room.phase = "q";
   room.seen = [...(room.seen || []), id].slice(-400);
 }
@@ -110,7 +111,7 @@ function view(raw, me) {
   const { room, players, answers } = raw;
   const out = {
     room: { code: room.code, hostId: room.hostId, phase: room.phase, game: room.game || 0, qi: room.qi, total: Math.max(0, (room.deck || []).length - 1),
-            secs: room.secs, count: room.count, cats: room.cats || [], scores: room.scores || {}, streaks: room.streaks || {}, prevRanks: room.prevRanks || {} },
+            secs: room.secs, count: room.count, kids: !!room.kids, cats: room.cats || [], scores: room.scores || {}, streaks: room.streaks || {}, prevRanks: room.prevRanks || {} },
     players: players.map(p => ({ id: p.id, name: p.name, answered: !!(answers[p.id] && answers[p.id].q === room.qi && room.phase === "q") })),
     catList: CAT_IDS.map(id => ({ id, name: CATS[id].name, n: CATS[id].facts.length })),
   };
@@ -220,12 +221,14 @@ module.exports = async (req, res) => {
         if ([10, 15, 20].includes(+body.count)) room.count = +body.count;
         if ([10, 15, 20].includes(+body.secs)) room.secs = +body.secs;
         if (Array.isArray(body.cats)) room.cats = body.cats.map(String).filter(c => CATS[c]);
+        if ("kids" in body) room.kids = !!body.kids;
         await saveRoom();
       } else if (action === "start") {
         if (raw.players.length < 2) return send(400, { error: "You need at least 2 players." });
         if ([10, 15, 20].includes(+body.count)) room.count = +body.count;
         if ([10, 15, 20].includes(+body.secs)) room.secs = +body.secs;
         if (Array.isArray(body.cats)) room.cats = body.cats.map(String).filter(c => CATS[c]);
+        if ("kids" in body) room.kids = !!body.kids;
         room.game = (room.game || 0) + 1; room.scores = {}; room.streaks = {}; room.prevRanks = {}; room.result = null;
         raw.players.forEach(p => room.scores[p.id] = 0);
         room.deck = buildDeck(room); room.qi = 0;

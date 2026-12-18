@@ -11,7 +11,8 @@ const P = "timeline:";
 const CODE_RE = /^[A-Z]{4}$/;
 const READY_MS = 3500;       // "get ready" countdown before each question
 const GRACE_MS = 600;        // network slack after the timer hits zero
-const CAT_IDS = Object.keys(CATS);
+const CAT_IDS = Object.keys(CATS).filter(c => c !== "kids");   // Kids is chosen with the Kids mode switch
+const roundSecs = room => room.kids ? Math.min(90, Math.round(room.secs * 1.5)) : room.secs;
 
 async function redis(cmds) {
   const r = await fetch(`${URL_}/pipeline`, {
@@ -34,21 +35,22 @@ const ev = id => { const [c, i] = id.split(":"); const [text, key, ref] = CATS[c
 // Plan the game: each round draws all its events from one of the chosen categories,
 // avoiding events already used this game, and events this room saw in recent games when it can.
 function buildRounds(room) {
-  const cats = shuffle((room.cats && room.cats.length ? room.cats : CAT_IDS).filter(c => CATS[c]));
+  const cats = room.kids ? ["kids"] : shuffle((room.cats && room.cats.length ? room.cats : CAT_IDS).filter(c => CATS[c] && c !== "kids"));
   const seen = new Set(room.seen || []), used = new Set(), rounds = [];
   const draw = c => {
     let ids = CATS[c].events.map((_, i) => `${c}:${i}`);
-    if (ids.length < room.size) return null;
+    const size = room.kids ? 4 : room.size;
+    if (ids.length < size) return null;
     let open = ids.filter(id => !used.has(id));
-    if (open.length < room.size) { ids.forEach(id => used.delete(id)); open = ids; }   // category used up: allow repeats
-    const pick = [...shuffle(open.filter(id => !seen.has(id))), ...shuffle(open.filter(id => seen.has(id)))].slice(0, room.size);
+    if (open.length < size) { ids.forEach(id => used.delete(id)); open = ids; }   // category used up: allow repeats
+    const pick = [...shuffle(open.filter(id => !seen.has(id))), ...shuffle(open.filter(id => seen.has(id)))].slice(0, size);
     pick.forEach(id => used.add(id));
     return shuffle(pick);   // display order
   };
   for (let r = 0; r < room.count && cats.length; r++) {
     // rotate through the chosen categories, preferring one that still has enough unused events
     const order = cats.map((_, i) => cats[(r + i) % cats.length]);
-    const c = order.find(x => CATS[x].events.filter((_, i) => !used.has(`${x}:${i}`)).length >= room.size) || order[0];
+    const c = order.find(x => CATS[x].events.filter((_, i) => !used.has(`${x}:${i}`)).length >= (room.kids ? 4 : room.size)) || order[0];
     const pick = draw(c);
     if (pick) rounds.push(pick);
   }
@@ -59,7 +61,7 @@ function loadQuestion(room) {
   const order = shown.map((e, i) => i).sort((a, b) => shown[a].key - shown[b].key);   // display indexes, earliest first
   room.cur = { cat: shown[0].cat, shown, order };
   room.qAt = Date.now() + READY_MS;
-  room.qEnd = room.qAt + room.secs * 1000;
+  room.qEnd = room.qAt + roundSecs(room) * 1000;
   room.phase = "q";
   room.seen = [...(room.seen || []), ...shown.map(e => e.id)].slice(-300);
 }
@@ -110,7 +112,7 @@ function view(raw, me) {
   const { room, players, answers } = raw;
   const out = {
     room: { code: room.code, hostId: room.hostId, phase: room.phase, game: room.game || 0, qi: room.qi, total: (room.rounds || []).length, size: room.size || 5,
-            secs: room.secs, count: room.count, cats: room.cats || [], scores: room.scores || {}, prevRanks: room.prevRanks || {} },
+            secs: room.secs, count: room.count, kids: !!room.kids, cats: room.cats || [], scores: room.scores || {}, prevRanks: room.prevRanks || {} },
     players: players.map(p => ({ id: p.id, name: p.name, answered: !!(answers[p.id] && answers[p.id].q === room.qi && room.phase === "q") })),
     catList: CAT_IDS.map(id => ({ id, name: CATS[id].name, n: CATS[id].events.length })),
   };
@@ -221,6 +223,7 @@ module.exports = async (req, res) => {
         if ([30, 45, 60].includes(+body.secs)) room.secs = +body.secs;
         if ([4, 5].includes(+body.size)) room.size = +body.size;
         if (Array.isArray(body.cats)) room.cats = body.cats.map(String).filter(c => CATS[c]);
+        if ("kids" in body) room.kids = !!body.kids;
         await saveRoom();
       } else if (action === "start") {
         if (raw.players.length < 2) return send(400, { error: "You need at least 2 players." });
@@ -228,6 +231,7 @@ module.exports = async (req, res) => {
         if ([30, 45, 60].includes(+body.secs)) room.secs = +body.secs;
         if ([4, 5].includes(+body.size)) room.size = +body.size;
         if (Array.isArray(body.cats)) room.cats = body.cats.map(String).filter(c => CATS[c]);
+        if ("kids" in body) room.kids = !!body.kids;
         room.game = (room.game || 0) + 1; room.scores = {}; room.prevRanks = {}; room.result = null;
         raw.players.forEach(p => room.scores[p.id] = 0);
         room.rounds = buildRounds(room); room.qi = 0;

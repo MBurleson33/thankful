@@ -79,3 +79,7 @@ html:root .pbar .pwho{color:var(--muted) !important}
 html:root .pbar button,html:root .pbar a{background:linear-gradient(180deg,#ffe066,#ffb21e) !important;color:#3b1d00 !important;border:2px solid #140b45 !important;font-weight:800 !important}
 html:root .pbar .pq{background:rgba(255,255,255,.08) !important;color:#fff !important;border-color:rgba(255,255,255,.25) !important}
 html:root .pbar:has(#pNext:not([hidden])) .pwho{display:none}
+
+/* kids mode: bigger everything on phones */
+html.kids body:not(.tv) .wrap{zoom:1.1}
+html:root #cats.off{opacity:.35;pointer-events:none}

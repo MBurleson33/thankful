@@ -37,11 +37,13 @@ async function load(code) {
   const [room, players] = await redis([["GET", k.room], ["HGETALL", k.players]]);
   if (!room) return null;
   const pl = [];
-  for (const [id, v] of Object.entries(pairs(players))) { try { const j = JSON.parse(v); pl.push({ id, name: j.name, t: j.t, av: j.av || null }); } catch (e) {} }
+  for (const [id, v] of Object.entries(pairs(players))) { try { const j = JSON.parse(v); pl.push({ id, name: j.name, t: j.t, av: j.av || null, tm: Number.isInteger(j.tm) ? j.tm : null }); } catch (e) {} }
   pl.sort((a, b) => a.t - b.t);
   const r = JSON.parse(room);
   r.totals = r.totals || {}; r.queue = r.queue || []; r.history = r.history || [];
-  return { room: r, players: pl.map((p, i) => ({ id: p.id, name: p.name, av: p.av || { e: AVATARS[i % AVATARS.length], c: i % COLORS } })) };
+  r.teams = r.teams || 0; r.kids = !!r.kids;
+  return { room: r, players: pl.map((p, i) => ({ id: p.id, name: p.name, av: p.av || { e: AVATARS[i % AVATARS.length], c: i % COLORS },
+    tm: r.teams ? (p.tm !== null && p.tm < r.teams ? p.tm : i % r.teams) : null })) };
 }
 const cleanAv = a => (a && AVATARS.includes(a.e) ? { e: a.e, c: Math.max(0, Math.min(COLORS - 1, a.c | 0)) } : null);
 
@@ -134,8 +136,20 @@ module.exports = async (req, res) => {
       const taken = st.players.find(p => p.id !== pid && p.name.toLowerCase() === name.toLowerCase());
       if (taken) return send(409, { error: `Someone named ${taken.name} is already in. Add a last initial.` });
       const [old] = await redis([["HGET", k.players, pid]]);
-      let t = Date.now(), av = cleanAv(body.av); try { if (old) { const o = JSON.parse(old); t = o.t || t; av = av || o.av || null; } } catch (e) {}
-      await redis([["HSET", k.players, pid, JSON.stringify({ name, t, av })], ["EXPIRE", k.players, TTL], ["EXPIRE", k.room, TTL]]);
+      let t = Date.now(), av = cleanAv(body.av), tm = null; try { if (old) { const o = JSON.parse(old); t = o.t || t; av = av || o.av || null; tm = Number.isInteger(o.tm) ? o.tm : null; } } catch (e) {}
+      if (room.teams && tm === null) {   // latecomers join the smallest team
+        const sizes = Array.from({ length: room.teams }, (_, i) => st.players.filter(p => p.id !== pid && p.tm === i).length);
+        tm = sizes.indexOf(Math.min(...sizes));
+      }
+      await redis([["HSET", k.players, pid, JSON.stringify({ name, t, av, tm })], ["EXPIRE", k.players, TTL], ["EXPIRE", k.room, TTL]]);
+    } else if (action === "team") {
+      // a player moves to another team
+      const tm = body.tm | 0;
+      if (!room.teams || tm < 0 || tm >= room.teams) return send(400, { error: "Pick a team." });
+      const [old] = await redis([["HGET", k.players, pid]]);
+      let o = {}; try { o = JSON.parse(old) || {}; } catch (e) {}
+      if (!o.name) return send(400, { error: "Join the party first." });
+      await redis([["HSET", k.players, pid, JSON.stringify({ ...o, tm })]]);
     } else if (action === "avatar") {
       const me = st.players.find(p => p.id === pid);
       const av = cleanAv(body.av);
@@ -172,6 +186,19 @@ module.exports = async (req, res) => {
       } else if (action === "more") {
         // back to the lobby from the podium; standings carry on
         room.done = false; await save();
+      } else if (action === "kids") {
+        room.kids = !!body.on; await save();
+      } else if (action === "teams") {
+        // split everyone into 2-4 even teams in join order (0 turns teams off)
+        const n = +body.n;
+        if (![0, 2, 3, 4].includes(n)) return send(400, { error: "Pick 2, 3 or 4 teams." });
+        room.teams = n; await save();
+        if (n) {
+          const raw = await redis([["HGETALL", k.players]]);
+          const cmds = [];
+          st.players.forEach((p, i) => { let o = {}; try { o = JSON.parse(pairs(raw[0])[p.id]) || {}; } catch (e) {} cmds.push(["HSET", k.players, p.id, JSON.stringify({ ...o, tm: i % n })]); });
+          if (cmds.length) await redis(cmds);
+        }
       } else if (action === "reset") {
         room.totals = {}; room.history = []; room.tallied = []; room.done = false; await save();
       } else if (action === "kick") {

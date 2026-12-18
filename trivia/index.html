@@ -360,6 +360,8 @@ body.inPlay .rulesFab{display:none}
       <div class="goal" id="countSel"><button type="button" data-v="10">10</button><button type="button" data-v="15" class="sel">15</button><button type="button" data-v="20">20</button></div>
       <div class="lbl">Time to answer</div>
       <div class="goal" id="secsSel"><button type="button" data-v="10">10 sec</button><button type="button" data-v="15">15 sec</button><button type="button" data-v="20" class="sel">20 sec</button><button type="button" data-v="30">30 sec</button></div>
+      <div class="lbl">Kids mode</div>
+      <div class="goal" id="kidsSel"><button type="button" data-v="0" class="sel">Off</button><button type="button" data-v="1">On: easier, more time</button></div>
       <button class="btn btn-go" id="lStart" type="button">Start the game</button>
       <p class="hint" id="lHint" style="text-align:center"></p>
       <button class="btn btn-quiet offLink" id="lTv" type="button">Show it on a TV or laptop</button>
@@ -504,16 +506,20 @@ const tvUrl=()=>`${location.origin}${location.pathname.replace(/[^/]*$/,"")}tv.h
 $("lTv").onclick=()=>dialog("Show it on a TV",`On the TV or laptop, open ${tvUrl().replace(/^https?:\/\//,"")}`,[{label:"Copy the link",go:async()=>{ try{ await navigator.clipboard.writeText(tvUrl()); }catch(e){} }},{label:"Close",cls:"btn-quiet"}]);
 
 // ---------- lobby settings
+let kids=!!(window.PARTY&&window.PARTY.kids), kidsSent=false;
 let cats=[], count=15, secs=20;
-function sendSettings(){ api({action:"settings",cats,count,secs}); }
+function sendSettings(){ api({action:"settings",kids,cats,count,secs}); }
 $("countSel").querySelectorAll("button").forEach(b=>b.onclick=()=>{ count=+b.dataset.v; paintSel(); sendSettings(); });
 $("secsSel").querySelectorAll("button").forEach(b=>b.onclick=()=>{ secs=+b.dataset.v; paintSel(); sendSettings(); });
+$("kidsSel").querySelectorAll("button").forEach(b=>b.onclick=()=>{ kids=b.dataset.v==="1"; paintSel(); sendSettings(); });
 function paintSel(){
+  $("kidsSel").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",(x.dataset.v==="1")===kids));
+  $("cats").classList.toggle("off",kids);
   $("countSel").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",+x.dataset.v===count));
   $("secsSel").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",+x.dataset.v===secs));
   $("cats").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x.dataset.c==="*"?!cats.length:cats.includes(x.dataset.c)));
 }
-$("lStart").onclick=()=>api({action:"start",cats,count,secs});
+$("lStart").onclick=()=>api({action:"start",kids,cats,count,secs});
 $("qClose").onclick=()=>{
   const left=V.players.filter(p=>!p.answered).map(p=>p.name);
   dialog("Close this question?",left.length?`Still waiting on ${left.join(", ")}. They'll get 0 for this one.`:"Everyone's in.",[{label:"Close it",cls:"btn-hot",go:()=>api({action:"close"})},{label:"Keep waiting",cls:"btn-quiet"}]);
@@ -546,8 +552,9 @@ function paintLobby(){
       paintSel(); sendSettings();
     });
   }
+  if(isHost()&&!kidsSent&&kids&&!r.kids){ kidsSent=true; sendSettings(); } else { kidsSent=true; kids=!!r.kids; }
   cats=r.cats||[]; count=r.count||15; secs=r.secs||20; paintSel();
-  const catNames=cats.length?cats.map(c=>(V.catList.find(x=>x.id===c)||{}).name).join(", "):"Everything";
+  const catNames=kids?"Kids mode":(cats.length?cats.map(c=>(V.catList.find(x=>x.id===c)||{}).name).join(", "):"Everything");
   if(isHost()){ $("lStart").disabled=n<2; $("lHint").textContent=n<2?"Need at least 2 players.":`${count} questions · ${secs} seconds each · ${catNames}`; }
   else $("lWait").innerHTML=`<span class="dotty">Waiting for the host to start</span><br><span style="font-style:normal;font-size:15px">${esc(`${count} questions · ${catNames}`)}</span>`;
 }
@@ -635,6 +642,7 @@ function paintFinal(){
 
 function apply(j){
   V=j; const r=j.room;
+  document.documentElement.classList.toggle("kids",!!r.kids||!!(window.PARTY&&window.PARTY.kids));
   if(typeof j.now==="number") skew=j.now-Date.now();
   if(!j.players.some(p=>p.id===O.pid)){ stopOnline(); dialog("You're not in this game","The host may have removed you. You can join again with the code.",[{label:"OK"}]); return; }
   const key=`${r.phase}:${r.game}:${r.qi}`, changed=L.key!==key;
