@@ -11,6 +11,7 @@ const HANDLERS = {
   naughty: () => require("./_g-naughty.js"),
   party: () => require("./_g-party.js"),
   react: () => require("./_g-react.js"),
+  report: () => require("./_g-report.js"),
   room: () => require("./_g-room.js"),
   scribble: () => require("./_g-scribble.js"),
   timeline: () => require("./_g-timeline.js"),

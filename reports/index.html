@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Player reports · Game Night</title>
+<style>
+:root{--bg:#1f1660;--panel:#2c2280;--line:#140b45;--ink:#fff;--dim:#c8c2f0;--gold:#ffc83d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+h1{margin:0 0 4px;font-size:28px}
+p.sub{margin:0 0 20px;color:var(--dim)}
+form{display:flex;gap:8px;margin-bottom:18px}
+input{flex:1;font:inherit;padding:11px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:#1d1446}
+button{font:700 16px system-ui,sans-serif;padding:11px 18px;border-radius:12px;border:2px solid var(--line);background:linear-gradient(180deg,#ffe066,#ffb21e);color:#3b1d00;cursor:pointer}
+.msg{color:var(--dim);margin:8px 0}
+.msg.err{color:#ff9aa8}
+.r{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.r b{color:var(--gold)}
+.r .meta{color:var(--dim);font-size:14px}
+.r .d{margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.2);white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Player reports</h1>
+  <p class="sub">Reports players sent from the Game Night app, newest first. Each one is kept for 90 days.</p>
+  <form id="f"><input id="k" type="password" placeholder="Reports key" autocomplete="current-password" aria-label="Reports key"><button type="submit">Show reports</button></form>
+  <div id="out"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NAMES={chameleon:"Chameleon",thankful:"Who's Thankful For That?",gobble:"Gobble Minds",scribble:"Scribble Telephone",trivia:"Fast Finger Trivia",insidejob:"Inside Job",elephant:"White Elephant Bluff",naughty:"Naughty or Nice",dice:"Dirty Santa Dice",higher:"Higher or Lower",timeline:"Timeline",verse:"Finish the Verse",whoami:"Who Am I?",party:"Party lobby"};
+async function load(){
+  const key=$("k").value.trim(); if(!key) return;
+  $("out").innerHTML='<p class="msg">Loading…</p>';
+  try{
+    const r=await fetch("/api/report?key="+encodeURIComponent(key),{cache:"no-store"}); const j=await r.json();
+    if(!r.ok){ $("out").innerHTML=`<p class="msg err">${esc(j.error||"Couldn't load the reports.")}</p>`; return; }
+    try{ sessionStorage.setItem("gn-rk",key); }catch(e){}
+    $("out").innerHTML=j.list.length?j.list.map(x=>`<div class="r"><div><b>${esc(j.reasons[x.reason]||x.reason)}</b> about <b>${esc(x.who.name||"a player")}</b></div>
+      <div class="meta">${esc(new Date(x.t).toLocaleString())} · ${esc(NAMES[x.game]||x.game)} · room ${esc(x.code)} · sent by ${esc(x.by.name||"a player")}</div>
+      ${x.detail?`<div class="d">${esc(x.detail)}</div>`:""}</div>`).join(""):'<p class="msg">No reports. All quiet.</p>';
+  }catch(e){ $("out").innerHTML='<p class="msg err">Couldn\'t reach the server. Check your connection and try again.</p>'; }
+}
+$("f").onsubmit=e=>{ e.preventDefault(); load(); };
+try{ const k=sessionStorage.getItem("gn-rk"); if(k){ $("k").value=k; load(); } }catch(e){}
+</script>
+</body>
+</html>
