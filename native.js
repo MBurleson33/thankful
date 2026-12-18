@@ -26,6 +26,8 @@
   var path = location.pathname;
   var isMenu = /^\/app\/?/.test(path);
   var isTV = /tv\.html$/.test(path);
+  // The home menu is dark; the game pages are light
+  call(function () { return P('StatusBar').setStyle({ style: isMenu ? 'DARK' : 'LIGHT' }); });
 
   // ── Look & feel: keep content clear of the notch and the home bar ──
   var T = 'max(env(safe-area-inset-top), var(--safe-area-inset-top, 0px))';
