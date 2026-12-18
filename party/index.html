@@ -213,6 +213,13 @@ textarea{font-family:var(--serif);font-style:italic;font-size:22px;line-height:1
 .pick b{display:block;font-family:var(--serif);font-weight:600;font-size:19px;line-height:1.2}
 .pick span.s{font-size:14px;color:var(--muted)}
 .pick.sel{border-color:var(--accent,var(--forest));box-shadow:0 0 0 2px var(--accent,var(--forest))}
+.holToggle{display:flex;align-items:center;gap:10px;width:100%;font:inherit;color:#fff;background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.28);border-radius:14px;padding:12px 14px;cursor:pointer;text-align:left}
+.holToggle span{font-family:var(--serif);font-size:18px;flex:1}
+.holToggle small{opacity:.7;font-size:13px}
+.holToggle i{width:10px;height:10px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin:-4px 4px 0;transition:transform .2s}
+.holToggle[aria-expanded="true"] i{transform:rotate(225deg);margin-top:4px}
+.holList{margin:0}
+.holList[hidden]{display:none}
 .startBtn{background:var(--accent,var(--forest));color:#fbf6ec}
 .lobbyCode{font-family:var(--serif);font-weight:600;font-size:54px;letter-spacing:.14em;line-height:1;color:var(--cran)}
 .waitCard{text-align:center;padding:26px 20px}
@@ -450,7 +457,13 @@ $("lTv").onclick=()=>dialog("Show it on a TV","Open this link in the browser on 
   {label:"Copy the TV link",go:async()=>{ try{ await navigator.clipboard.writeText(tvUrl()); }catch(e){} dialog("TV link",tvUrl(),[{label:"Done"}]); }},
   {label:"Open TV mode on this device",cls:"btn-quiet",go:()=>{ location.href=tvUrl(); }},{label:"Cancel",cls:"btn-quiet"}]);
 
-$("picks").innerHTML=GAMES.map(g=>`<button class="pick" type="button" data-g="${g.id}" style="--accent:${g.color}" aria-pressed="false"><span class="dot" style="background:${g.color}" aria-hidden="true">${g.mark}</span><span><b>${esc(g.name)}</b><span class="s">${esc(g.short)}</span></span></button>`).join("");
+// holiday games sit in their own section, closed until the host opens it
+const HOLIDAY=["thankful","gobble","elephant","naughty","dice"];
+const pickHTML=g=>`<button class="pick" type="button" data-g="${g.id}" style="--accent:${g.color}" aria-pressed="false"><span class="dot" style="background:${g.color}" aria-hidden="true">${g.mark}</span><span><b>${esc(g.name)}</b><span class="s">${esc(g.short)}</span></span></button>`;
+const holGames=GAMES.filter(g=>HOLIDAY.includes(g.id));
+$("picks").innerHTML=GAMES.filter(g=>!HOLIDAY.includes(g.id)).map(pickHTML).join("")
+  +(holGames.length?`<button class="holToggle" id="holToggle" type="button" aria-expanded="false"><span>Holiday games</span><small>${holGames.length} games</small><i aria-hidden="true"></i></button><div class="picks holList" id="holList" hidden>${holGames.map(pickHTML).join("")}</div>`:"");
+if($("holToggle")) $("holToggle").onclick=()=>{ const open=$("holList").hidden; $("holList").hidden=!open; $("holToggle").setAttribute("aria-expanded",String(open)); if(navigator.vibrate) navigator.vibrate(8); };
 $("picks").querySelectorAll(".pick").forEach(b=>b.onclick=()=>{
   choice=b.dataset.g; const g=GAMES.find(x=>x.id===choice);
   $("picks").querySelectorAll(".pick").forEach(x=>{ x.classList.toggle("sel",x===b); x.setAttribute("aria-pressed",String(x===b)); });

@@ -70,7 +70,7 @@ button,input{font:inherit;color:inherit}
 .catNote{margin:14px 0 0;color:var(--dim);font-size:15px;min-height:22px}
 
 /* the deck */
-.deck{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:6px -20px 0;padding:22px 0 30px;perspective:1400px}
+.deck{position:relative;display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:6px -20px 0;padding:22px 0 30px;perspective:1400px}
 .deck::-webkit-scrollbar{display:none}
 .slot{flex:none;width:min(74vw,340px);scroll-snap-align:center;padding:0 6px}
 .card{position:relative;width:100%;aspect-ratio:3/4.35;border:0;padding:0;background:none;cursor:pointer;transform-style:preserve-3d;transition:transform .55s var(--ease)}
@@ -87,6 +87,7 @@ button,input{font:inherit;color:inherit}
 .facts{display:flex;flex-wrap:wrap;gap:6px}
 .facts span{display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,.22);border-radius:999px;padding:5px 10px 5px 8px;font-size:13px;font-weight:600}
 .facts svg{width:14px;height:14px}
+.season{position:absolute;top:20px;left:20px;background:rgba(0,0,0,.24);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;letter-spacing:.02em}
 .flipHint{position:absolute;top:18px;right:18px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.2);display:grid;place-items:center}
 .flipHint svg{width:16px;height:16px}
 .back{transform:rotateY(180deg);background:linear-gradient(180deg,#fff,#efeaff);color:var(--ink);border:3px solid var(--outline);display:flex;flex-direction:column;padding:20px 18px 16px;box-shadow:0 8px 0 var(--outline)}
@@ -212,12 +213,22 @@ const ICON={
   flip:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5A5.5 5.5 0 0112.8 4.5M13.5 2v3h-3M13.5 9.5A5.5 5.5 0 013.2 11.5M2.5 14v-3h3"/></svg>'
 };
 let cat="all";
+// Anytime and Faith show in "All games". Every seasonal category (Christmas, Thanksgiving, ...)
+// goes under one Holiday tab and stays out of "All games"; in-season holidays come first there.
+const MAIN=["anytime","faith"];
+const catOf=g=>g.cat||"anytime";
+const seasonOf=g=>CATS.find(c=>c.id===catOf(g));
 function groups(){
-  return CATS.map((c,i)=>({...c,i,now:inSeason(c.win),list:GAMES.filter(g=>(g.cat||"anytime")===c.id)}))
-    .filter(c=>c.list.length)
-    .sort((a,b)=>(b.now-a.now)||((a.id!=="anytime")-(b.id!=="anytime"))||(a.i-b.i));
+  const main=MAIN.map(id=>CATS.find(c=>c.id===id)).map(c=>({...c,list:GAMES.filter(g=>catOf(g)===c.id)}));
+  const hol=CATS.filter(c=>!MAIN.includes(c.id)).map((c,i)=>({c,i,now:inSeason(c.win)}))
+    .sort((a,b)=>(b.now-a.now)||(a.i-b.i))
+    .flatMap(({c})=>GAMES.filter(g=>catOf(g)===c.id));
+  // a game whose category this page doesn't know yet counts as a holiday game
+  const known=new Set(CATS.map(c=>c.id));
+  hol.push(...GAMES.filter(g=>!known.has(catOf(g))));
+  return [...main,{id:"holiday",name:"Holiday",blurb:"Christmas, Thanksgiving and other seasonal games. The ones in season are first.",list:hol}].filter(c=>c.list.length);
 }
-function cardHTML(g,k){
+function cardHTML(g,k,clone){
   const p=pathOf(g), solo=!!g.link;
   const who=g.chips.find(c=>/player|group/i.test(c))||g.chips[0]||"", time=g.chips.find(c=>/min/.test(c));
   const tv=g.chips.some(c=>/TV mode/i.test(c));
@@ -225,8 +236,8 @@ function cardHTML(g,k){
   const play=solo
     ? `<a class="go" href="${esc(p)}" data-play="${esc(g.name)}">${esc(g.linkText||"Open")}</a>`
     : `<a class="go" href="/party/" data-play="${esc(g.name)}">Host a game night</a>${p?`<a class="alt" href="${esc(p)}" data-play="${esc(g.name)}">Or play just ${esc(g.name)}</a>`:""}`;
-  return `<div class="slot"><div class="card" role="button" tabindex="0" aria-label="${esc(g.name)}. Tap to see how to play" style="--c:${g.color};--r:${(k%2?6:-6)}deg;animation-delay:${Math.min(k,4)*90}ms">
-    <div class="face front" style="background:${g.color}"><span class="flipHint" aria-hidden="true">${ICON.flip}</span><div class="mk">${g.mark}</div><h2>${esc(g.name)}</h2><p>${esc(g.tag)}</p><div class="facts">${facts}</div></div>
+  return `<div class="slot"${clone?' aria-hidden="true"':""}><div class="card" role="button" tabindex="${clone?-1:0}" aria-label="${esc(g.name)}. Tap to see how to play" style="--c:${g.color};--r:${(k%2?6:-6)}deg;animation-delay:${Math.min(k,4)*90}ms">
+    <div class="face front" style="background:${g.color}">${MAIN.includes(catOf(g))?"":`<span class="season">${esc((seasonOf(g)||{name:"Holiday"}).name)}</span>`}<span class="flipHint" aria-hidden="true">${ICON.flip}</span><div class="mk">${g.mark}</div><h2>${esc(g.name)}</h2><p>${esc(g.tag)}</p><div class="facts">${facts}</div></div>
     <div class="face back"><h2>${esc(g.name)}</h2><ol>${g.steps.map(s=>`<li><span>${esc(s)}</span></li>`).join("")}</ol>${play}</div>
   </div></div>`;
 }
@@ -234,20 +245,35 @@ let list=[];
 function render(deal){
   const G=groups();
   if(cat!=="all"&&!G.some(c=>c.id===cat)) cat="all";
-  $("tabs").innerHTML=[{id:"all",name:"All games"},...G].map(c=>`<button class="tab" type="button" role="tab" data-c="${c.id}" aria-selected="${cat===c.id}">${esc(c.name)}${c.now?'<span class="now" aria-label="in season"></span>':""}</button>`).join("");
+  $("tabs").innerHTML=[{id:"all",name:"All games"},...G].map(c=>`<button class="tab" type="button" role="tab" data-c="${c.id}" aria-selected="${cat===c.id}">${esc(c.name)}</button>`).join("");
   const cur=G.find(c=>c.id===cat);
-  $("catNote").textContent=cur?cur.blurb:(G.find(c=>c.now)?`${G.find(c=>c.now).name} games are in season, so they're up first.`:"Swipe through the games. Tap one to see how it's played.");
-  list=cat==="all"?G.flatMap(c=>c.list):cur.list;
+  $("catNote").textContent=cur?cur.blurb:"Swipe through the games. Tap one to see how it's played.";
+  list=cat==="all"?G.filter(c=>c.id!=="holiday").flatMap(c=>c.list):cur.list;
   const deck=$("deck");
   deck.classList.toggle("deal",!!deal);
-  deck.innerHTML=list.map(cardHTML).join("");
-  pad(); deck.scrollLeft=0; centerIdx=0; lastIdx=0; fan(); counter();
+  // endless deck: the list is laid out several times over, and once a swipe settles the deck
+  // jumps (invisibly) back to the same card in the middle copy, so you never reach an end
+  const n=list.length;
+  copies=n?Math.max(5,Math.ceil(40/n))|1:1; mid=copies>>1;
+  let html=""; for(let c=0;c<copies;c++) html+=list.map((g,k)=>cardHTML(g,c===mid?k:99,c!==mid)).join("");
+  deck.innerHTML=html;
+  pad(); centerOn(mid*n); centerIdx=mid*n; lastIdx=centerIdx; fan(); counter();
   const R=recent().map(n=>GAMES.find(g=>g.name===n)).filter(Boolean);
   $("recent").hidden=!R.length;
   $("rrow").innerHTML=R.map(g=>`<a class="rc" href="${esc(pathOf(g)||"/party/")}" data-play="${esc(g.name)}"><i style="background:${g.color}">${g.mark}</i>${esc(g.name)}</a>`).join("");
 }
 // fan the cards: the centered card sits flat, its neighbors tilt and drop like a hand of cards
-let raf=0, centerIdx=0;
+let raf=0, centerIdx=0, copies=1, mid=0, settle=0;
+function centerOn(i){ const d=$("deck"), s=d.children[i]; if(s) d.scrollLeft=s.offsetLeft+s.offsetWidth/2-d.clientWidth/2; }
+function recenter(){
+  const n=list.length; if(!n) return;
+  const want=mid*n+((centerIdx%n)+n)%n; if(want===centerIdx) return;
+  const d=$("deck"), a=d.children[centerIdx], b=d.children[want];
+  d.style.scrollSnapType="none"; d.scrollLeft+=b.offsetLeft-a.offsetLeft;
+  // the flipped card keeps its side up when it moves to the middle copy
+  const fa=a.querySelector(".card.flipped"); if(fa){ fa.classList.remove("flipped"); b.querySelector(".card").classList.add("flipped"); }
+  centerIdx=lastIdx=want; fan(); requestAnimationFrame(()=>{ d.style.scrollSnapType=""; });
+}
 function pad(){ const d=$("deck"), s=d.firstElementChild; if(!s) return; const p=Math.max(0,(d.clientWidth-s.offsetWidth)/2)+"px"; d.style.paddingLeft=p; d.style.paddingRight=p; }
 function fan(){
   const deck=$("deck"), mid=deck.scrollLeft+deck.clientWidth/2;
@@ -260,10 +286,10 @@ function fan(){
     if(Math.abs(d)<best){ best=Math.abs(d); centerIdx=i; }
   });
 }
-function counter(){ $("count").innerHTML=list.length?`<b>${centerIdx+1}</b> of ${list.length}`:""; }
+function counter(){ const n=list.length; $("count").innerHTML=n?`<b>${(centerIdx%n)+1}</b> of ${n}`:""; }
 let lastIdx=0;
-$("deck").addEventListener("scroll",()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ fan(); if(centerIdx!==lastIdx){ lastIdx=centerIdx; counter(); tap(6); document.querySelectorAll(".card.flipped").forEach(c=>c.classList.remove("flipped")); } }); },{passive:true});
-addEventListener("resize",()=>{ pad(); fan(); });
+$("deck").addEventListener("scroll",()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ fan(); if(centerIdx!==lastIdx){ lastIdx=centerIdx; counter(); tap(6); document.querySelectorAll(".card.flipped").forEach(c=>c.classList.remove("flipped")); } }); clearTimeout(settle); settle=setTimeout(recenter,160); },{passive:true});
+addEventListener("resize",()=>{ const i=centerIdx; pad(); centerOn(i); fan(); });
 
 $("deck").addEventListener("click",e=>{
   if(e.target.closest("a")) return;
