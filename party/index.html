@@ -218,9 +218,57 @@ textarea{font-family:var(--serif);font-style:italic;font-size:22px;line-height:1
 .waitCard{text-align:center;padding:26px 20px}
 .waitCard b{display:block;font-family:var(--serif);font-weight:600;font-size:24px;margin-bottom:4px}
 .menuLink{display:inline-block;color:var(--forest);font-weight:600;font-size:15px;text-decoration:none;margin:0 0 10px;padding:6px 0}
+
+/* avatars, standings, queue, podium */
+.av{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:19px;line-height:1;flex:none;border:2px solid var(--outline,#140b45);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.avPick{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.avPick::-webkit-scrollbar{display:none}
+.avPick button{flex:none;width:48px;height:48px;border-radius:14px;border:2px solid transparent;background:rgba(127,127,160,.15);font-size:26px;cursor:pointer;display:grid;place-items:center}
+.avPick button[aria-checked="true"]{border-color:var(--gold,#ffc93c);background:rgba(255,201,60,.2);transform:translateY(-2px)}
+.avCols{display:flex;gap:10px;padding:2px}
+.avCols button{width:30px;height:30px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:0 0 0 2px rgba(20,11,69,.6)}
+.avCols button[aria-checked="true"]{border-color:#fff}
+.rowHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.plist li .av{margin-right:10px}
+.stand{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:r}
+.stand li{display:flex;align-items:center;gap:10px;padding:6px 4px;font-weight:700}
+.stand li .r{width:24px;text-align:center;font-family:var(--serif);font-size:18px;color:var(--muted)}
+.stand li .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stand li .p{font-family:var(--serif);font-size:20px}
+.stand li.me{background:rgba(255,201,60,.12);border-radius:12px}
+.upnext{margin:12px 0}
+.qlist{margin:0 0 10px;padding:0;list-style:none;display:grid;gap:6px;counter-reset:q}
+.qlist li{counter-increment:q;display:flex;align-items:center;gap:10px;font-weight:700}
+.qlist li::before{content:counter(q);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--forest);color:#fff;font-family:var(--serif);font-size:14px;flex:none}
+.qlist li span{flex:1}
+.qlist button{border:0;background:none;color:var(--cran);font-weight:800;font-size:15px;cursor:pointer;padding:6px}
+.podHead{text-align:center;margin:6px 0 10px}
+.mvp{margin:4px 0 0;font-size:40px}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin-top:18px}
+.pod{display:flex;flex-direction:column;align-items:center;gap:6px;animation:podUp .7s cubic-bezier(.2,.9,.3,1.2) both}
+.pod .av{width:56px;height:56px;font-size:32px}
+.pod b{font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .blk{width:100%;border-radius:14px 14px 6px 6px;display:grid;place-items:center;font-family:var(--serif);font-size:30px;color:#3b1d00;border:2px solid var(--outline,#140b45);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),inset 0 -6px 0 rgba(0,0,0,.15)}
+.pod.p1 .blk{height:130px;background:linear-gradient(180deg,#ffe066,#ffb21e)}
+.pod.p2 .blk{height:96px;background:linear-gradient(180deg,#eef0ff,#b9bfe0)}
+.pod.p3 .blk{height:72px;background:linear-gradient(180deg,#ffc9a0,#e08a4c)}
+.pod.p1{animation-delay:.9s}.pod.p2{animation-delay:.5s}.pod.p3{animation-delay:.1s}
+.pod.p1 .av{width:70px;height:70px;font-size:40px}
+.pod .crown{font-size:28px;margin-bottom:-6px}
+@keyframes podUp{from{opacity:0;transform:translateY(60px)}}
+@media (prefers-reduced-motion:reduce){.pod{animation:none}}
+
+.tmHead{display:flex;align-items:center;gap:8px;margin:12px 0 2px;font-family:var(--serif);font-size:18px}
+.tmHead i{width:14px;height:14px;border-radius:50%;border:2px solid #140b45}
+.tmBlk{color:#fff !important;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+#teamBtn{margin:8px 0 0}
+
+.goal{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 16px}
+.goal button{flex:1;min-width:60px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 0;font-weight:600;cursor:pointer}
+.goal button.sel{background:var(--forest);color:#fbf6ec;border-color:var(--forest)}
 </style>
 <link rel="stylesheet" href="/night.css">
-<style id="night-scope">.sheet,.slip,.bd span,.votes button,.picker button,.rulesFab,.rulesFoot,.pick{background-image:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 45%);box-shadow:0 0 0 2px #140b45,inset 0 2px 0 rgba(255,255,255,.16),0 7px 0 -1px rgba(10,5,40,.45)}input,textarea,select{--ink:#1d1446;--muted:#6a6290;--line:rgba(20,11,69,.15);--cran:#d6284f;--forest:#1f63d1;color:var(--ink)}</style>
+<style id="night-scope">.sheet,.slip,.bd span,.votes button,.picker button,.rulesFab,.rulesFoot,.pick{background-image:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 45%);box-shadow:0 0 0 2px #140b45,inset 0 2px 0 rgba(255,255,255,.16),0 7px 0 -1px rgba(10,5,40,.45)}input,textarea,select,.goal button{--ink:#1d1446;--muted:#6a6290;--line:rgba(20,11,69,.15);--cran:#d6284f;--forest:#1f63d1;color:var(--ink)}</style>
 <script src="/native.js"></script>
 </head>
 <body>
@@ -233,6 +281,7 @@ textarea{font-family:var(--serif);font-style:italic;font-size:22px;line-height:1
     <p class="tagline" style="margin-top:4px">Join once. The host picks the games, and everyone's phone follows along.</p>
     <div class="sheet">
       <div class="field"><label class="lbl" for="oName">Your name</label><input id="oName" maxlength="20" autocomplete="off" placeholder="First name"></div>
+      <div class="field"><span class="lbl" id="avLbl">Pick your player</span><div class="avPick" id="avPick" role="radiogroup" aria-labelledby="avLbl"></div><div class="avCols" id="avCols" role="radiogroup" aria-label="Color"></div></div>
       <button class="btn btn-go" id="hostBtn" type="button">Host a game night</button>
       <div class="or" id="orJoin">or join with a code</div>
       <div class="codeRow">
@@ -254,20 +303,45 @@ textarea{font-family:var(--serif);font-style:italic;font-size:22px;line-height:1
     <a class="tvLink" href="tv.html">Showing the party on a TV? Open TV mode</a>
   </section>
 
+  <section id="vPodium" class="hidden">
+    <div class="podHead"><div class="hello">Game night winners</div><h2 class="mvp" id="mvpName">MVP</h2></div>
+    <div class="podium" id="podium"></div>
+    <div class="sheet" style="margin:18px 0"><ol class="stand" id="podList"></ol></div>
+    <div id="podHost" class="hidden stack"><button class="btn btn-go" id="podMore" type="button">Play more games</button><button class="btn btn-quiet" id="podClose" type="button">Close the party</button></div>
+    <p class="wait hidden" id="podWait"><span class="dotty">Thanks for playing! The host may start more games</span></p>
+  </section>
+
   <section id="vLobby" class="hidden">
     <div class="bar"><div><div class="lobbyCode" id="lCode">ABCD</div><div class="meta" id="lMeta">Everyone joins with this party code</div></div><button class="btn btn-chip" id="lLeave" type="button">Leave</button></div>
     <div class="sheet" style="margin-bottom:18px">
-      <p style="margin:0 0 6px;font-family:var(--serif);font-weight:600;font-size:19px" id="lCount">Players</p>
+      <div class="rowHead"><p style="margin:0;font-family:var(--serif);font-weight:600;font-size:19px" id="lCount">Players</p><button class="btn btn-chip" id="avBtn" type="button">Change my player</button></div>
+      <button class="btn btn-quiet hidden" id="teamBtn" type="button">Switch my team</button>
       <ul class="plist" id="lList"></ul>
     </div>
+    <div class="sheet standings hidden" id="lStand" style="margin-bottom:18px">
+      <p style="margin:0 0 4px;font-family:var(--serif);font-weight:600;font-size:19px">Tonight's standings</p>
+      <p class="hint" style="margin:0 0 8px" id="lStandHint">Win a game for 5 points, 2nd gets 3, 3rd gets 2, and everyone else who played gets 1.</p>
+      <ol class="stand" id="lStandList"></ol>
+    </div>
     <div id="lHost" class="hidden">
+      <div class="sheet" style="margin-bottom:18px">
+        <div class="lbl">Kids mode</div>
+        <div class="goal" id="kidsSel"><button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></div>
+        <p class="hint" style="margin:4px 0 12px">Easier questions, more time and bigger text in every game.</p>
+        <div class="lbl">Teams</div>
+        <div class="goal" id="teamSel"><button type="button" data-v="0">Off</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button></div>
+        <p class="hint" style="margin:4px 0 0">For big groups. Everyone still plays on their own phone, and the night's points go to their team.</p>
+      </div>
       <h2 style="font-size:22px;margin:0 0 10px">Pick a game</h2>
       <div class="picks" id="picks"></div>
       <button class="btn startBtn" id="lStart" type="button" disabled>Pick a game to start</button>
+      <button class="btn btn-quiet" id="lQueue" type="button" disabled>Add it to Up next</button>
+      <div class="sheet upnext hidden" id="lUp"><p style="margin:0 0 8px;font-family:var(--serif);font-weight:600;font-size:19px">Up next</p><ol class="qlist" id="lUpList"></ol><button class="btn btn-go" id="lUpGo" type="button">Start the first one</button><p class="hint" style="margin:8px 0 0">After each game, tap <b>Next</b> in the party bar to go straight to the next one.</p></div>
       <p class="hint" style="text-align:center">Everyone's phone will jump into it. You can switch games anytime.</p>
       <button class="btn btn-quiet offLink" id="lTv" type="button">Show the party on a TV or laptop</button>
     </div>
     <div id="lWait" class="sheet waitCard hidden"><b id="wTitle">Hang tight</b><span class="dotty" id="wText">Waiting for the host to pick a game</span></div>
+    <div id="lTake" class="sheet hidden" style="margin-top:14px"><p style="margin:0 0 10px">The host's phone has gone quiet. Someone can take over so the night keeps going.</p><button class="btn btn-go" id="takeBtn" type="button">Take over as host</button></div>
   </section>
 </div>
 
@@ -278,9 +352,14 @@ textarea{font-family:var(--serif);font-style:italic;font-size:22px;line-height:1
 {
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const GAMES=[{"id": "chameleon", "name": "Chameleon", "color": "#2f4a3a", "mark": "<svg viewBox=\"0 0 120 84\"><g stroke=\"#e6d6b0\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M6 74 Q60 66 116 74\"/><path d=\"M44 58 L41 71 M58 59 L60 71 M80 58 L78 70 M94 54 L97 69\"/><path d=\"M40 56 C14 60 8 42 18 34 C28 26 40 36 32 44 C28 48 22 45 24 40\"/><path d=\"M38 50 C40 30 64 20 86 26 C98 29 108 38 110 46 C106 54 96 57 86 57 L46 59 C40 59 37 56 38 50Z\"/><path d=\"M60 24 L64 17 L70 22 L76 16 L80 24\"/><circle cx=\"94\" cy=\"40\" r=\"7\"/><\/g><circle cx=\"95.5\" cy=\"40\" r=\"2.8\" fill=\"#e6d6b0\"/><\/svg>", "short": "Find the bluffer who doesn't know the word"}, {"id": "thankful", "name": "Who's Thankful For That?", "color": "#8e2638", "mark": "<svg viewBox=\"0 0 64 64\"><path d=\"M44 8C36 22 26 40 18 58\" fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2\" stroke-linecap=\"round\"/><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"1.8\"><ellipse cx=\"44.5\" cy=\"7.5\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(22 44.5 7.5)\"/><ellipse cx=\"35.3\" cy=\"15\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(-18 35.3 15)\"/><ellipse cx=\"44.4\" cy=\"17\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(52 44.4 17)\"/><ellipse cx=\"31.1\" cy=\"23\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(-18 31.1 23)\"/><ellipse cx=\"40.2\" cy=\"25\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(52 40.2 25)\"/><ellipse cx=\"27\" cy=\"31\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(-18 27 31)\"/><ellipse cx=\"36.1\" cy=\"33\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(52 36.1 33)\"/><\/g><\/svg>", "short": "Guess who's thankful for what"}, {"id": "gobble", "name": "Gobble Minds", "color": "#97742f", "mark": "<svg viewBox=\"0 0 64 64\"><g stroke=\"#e6d6b0\" stroke-width=\"1.3\" stroke-linejoin=\"round\"><ellipse cx=\"16.2\" cy=\"35.2\" rx=\"5\" ry=\"11\" transform=\"rotate(-80 16.2 35.2)\" fill=\"none\"/><ellipse cx=\"18.1\" cy=\"30.0\" rx=\"5\" ry=\"11\" transform=\"rotate(-60 18.1 30.0)\" fill=\"none\"/><ellipse cx=\"21.7\" cy=\"25.7\" rx=\"5\" ry=\"11\" transform=\"rotate(-40 21.7 25.7)\" fill=\"none\"/><ellipse cx=\"26.5\" cy=\"23.0\" rx=\"5\" ry=\"11\" transform=\"rotate(-20 26.5 23.0)\" fill=\"none\"/><ellipse cx=\"32.0\" cy=\"22.0\" rx=\"5\" ry=\"11\" transform=\"rotate(0 32.0 22.0)\" fill=\"none\"/><ellipse cx=\"37.5\" cy=\"23.0\" rx=\"5\" ry=\"11\" transform=\"rotate(20 37.5 23.0)\" fill=\"none\"/><ellipse cx=\"42.3\" cy=\"25.7\" rx=\"5\" ry=\"11\" transform=\"rotate(40 42.3 25.7)\" fill=\"none\"/><ellipse cx=\"45.9\" cy=\"30.0\" rx=\"5\" ry=\"11\" transform=\"rotate(60 45.9 30.0)\" fill=\"none\"/><ellipse cx=\"47.8\" cy=\"35.2\" rx=\"5\" ry=\"11\" transform=\"rotate(80 47.8 35.2)\" fill=\"none\"/><ellipse cx=\"32\" cy=\"44\" rx=\"11\" ry=\"12\" fill=\"none\"/><circle cx=\"32\" cy=\"30\" r=\"6\" fill=\"none\"/><\/g><path d=\"M37 30l4 1.5-4 1.5z\" fill=\"#e6d6b0\"/><path d=\"M36 33c2 2 2 5 0 6-1-2-1-4 0-6z\" fill=\"#e6d6b0\"/><circle cx=\"34\" cy=\"28\" r=\"1.2\" fill=\"#e6d6b0\"/><path d=\"M28 55v6M36 55v6\" stroke=\"#e6d6b0\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><\/svg>", "short": "Match the table, or be the Odd Bird"}, {"id": "scribble", "name": "Scribble Telephone", "color": "#2f5d8a", "mark": "<svg viewBox=\"0 0 64 64\"><path d=\"M8 50c6-8 10 4 16-4s8-14 14-8 6 12 12 6\" fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><g stroke=\"#e6d6b0\" stroke-width=\"2\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M40 8l10 10-20 20-12 3 3-12z\"/><path d=\"M36 12l10 10\"/><\/g><\/svg>", "short": "Draw it, guess it, pass it on"}, {"id": "trivia", "name": "Fast Finger Trivia", "color": "#5e3a5a", "mark": "<svg viewBox=\"0 0 64 64\"><path d=\"M36 8 L18 36 h13 l-4 20 l19-28 h-13 z\" fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><path d=\"M12 22l-4-2M10 32H5M52 22l4-2M54 32h5\" stroke=\"#e6d6b0\" stroke-width=\"2\" stroke-linecap=\"round\"/><\/svg>", "short": "Know it? Tap it fast"}, {"id": "insidejob", "name": "Inside Job", "color": "#3d3d5c", "mark": "<svg viewBox=\"0 0 120 84\"><g stroke=\"#e6d6b0\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M14 36 C22 22 44 20 60 30 C76 20 98 22 106 36 C102 54 82 62 70 52 C66 49 63 46 60 46 C57 46 54 49 50 52 C38 62 18 54 14 36Z\"/><path d=\"M14 36 C8 34 5 30 4 25 M106 36 C112 34 115 30 116 25\"/><ellipse cx=\"38\" cy=\"38\" rx=\"9\" ry=\"6\"/><ellipse cx=\"82\" cy=\"38\" rx=\"9\" ry=\"6\"/><\/g><\/svg>", "short": "Find the Mole who doesn't know where you are"}, {"id": "elephant", "name": "White Elephant Bluff", "color": "#a8432f", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.2\" stroke-linejoin=\"round\"><rect x=\"14\" y=\"28\" width=\"36\" height=\"26\" rx=\"2\"/><rect x=\"11\" y=\"20\" width=\"42\" height=\"9\" rx=\"2\"/><path d=\"M32 20v34\"/><path d=\"M32 20c-4-9-15-9-12-2 2 4 8 3 12 2zM32 20c4-9 15-9 12-2-2 4-8 3-12 2z\"/></g><\/svg>", "short": "Bid on mystery gifts. Some tips are fake"}, {"id": "naughty", "name": "Naughty or Nice", "color": "#6e2a3a", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 12h24v40H20z\"/><path d=\"M25 22l3 3 5-5M25 40l3 3 5-5\"/><path d=\"M25 30l6 6M31 30l-6 6\"/><path d=\"M37 23h3M37 33h3M37 41h3\"/></g><\/svg>", "short": "Confess anonymously, guess the room"}, {"id": "dice", "name": "Dirty Santa Dice", "color": "#8e2638", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M32 6l24 17-9 28H17L8 23z\"/><path d=\"M32 18l12 9-5 14H25l-5-14z\"/><path d=\"M32 6v12M56 23l-12 4M47 51l-8-10M17 51l8-10M8 23l12 4\"/></g><\/svg>", "short": "A shared die for your gift exchange: steal, swap, pass"}, {"id": "higher", "name": "Higher or Lower", "color": "#2f5d8a", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 32V14M13 22l9-9 9 9\"/><path d=\"M42 32v18M33 42l9 9 9-9\"/></g><\/svg>", "short": "Bible numbers: is the next one higher or lower?"}, {"id": "timeline", "name": "Timeline", "color": "#6b5a2e", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M10 32h44\"/><circle cx=\"16\" cy=\"32\" r=\"4\"/><circle cx=\"32\" cy=\"32\" r=\"4\"/><circle cx=\"48\" cy=\"32\" r=\"4\"/><path d=\"M16 24v-8M32 40v8M48 24v-8\"/></g><\/svg>", "short": "Put Bible events in order, earliest to latest"}];
+const GAMES=[{"id": "chameleon", "name": "Chameleon", "color": "#2f4a3a", "mark": "<svg viewBox=\"0 0 120 84\"><g stroke=\"#e6d6b0\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M6 74 Q60 66 116 74\"/><path d=\"M44 58 L41 71 M58 59 L60 71 M80 58 L78 70 M94 54 L97 69\"/><path d=\"M40 56 C14 60 8 42 18 34 C28 26 40 36 32 44 C28 48 22 45 24 40\"/><path d=\"M38 50 C40 30 64 20 86 26 C98 29 108 38 110 46 C106 54 96 57 86 57 L46 59 C40 59 37 56 38 50Z\"/><path d=\"M60 24 L64 17 L70 22 L76 16 L80 24\"/><circle cx=\"94\" cy=\"40\" r=\"7\"/><\/g><circle cx=\"95.5\" cy=\"40\" r=\"2.8\" fill=\"#e6d6b0\"/><\/svg>", "short": "Find the bluffer who doesn't know the word"}, {"id": "thankful", "name": "Who's Thankful For That?", "color": "#8e2638", "mark": "<svg viewBox=\"0 0 64 64\"><path d=\"M44 8C36 22 26 40 18 58\" fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2\" stroke-linecap=\"round\"/><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"1.8\"><ellipse cx=\"44.5\" cy=\"7.5\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(22 44.5 7.5)\"/><ellipse cx=\"35.3\" cy=\"15\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(-18 35.3 15)\"/><ellipse cx=\"44.4\" cy=\"17\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(52 44.4 17)\"/><ellipse cx=\"31.1\" cy=\"23\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(-18 31.1 23)\"/><ellipse cx=\"40.2\" cy=\"25\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(52 40.2 25)\"/><ellipse cx=\"27\" cy=\"31\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(-18 27 31)\"/><ellipse cx=\"36.1\" cy=\"33\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(52 36.1 33)\"/><\/g><\/svg>", "short": "Guess who's thankful for what"}, {"id": "gobble", "name": "Gobble Minds", "color": "#97742f", "mark": "<svg viewBox=\"0 0 64 64\"><g stroke=\"#e6d6b0\" stroke-width=\"1.3\" stroke-linejoin=\"round\"><ellipse cx=\"16.2\" cy=\"35.2\" rx=\"5\" ry=\"11\" transform=\"rotate(-80 16.2 35.2)\" fill=\"none\"/><ellipse cx=\"18.1\" cy=\"30.0\" rx=\"5\" ry=\"11\" transform=\"rotate(-60 18.1 30.0)\" fill=\"none\"/><ellipse cx=\"21.7\" cy=\"25.7\" rx=\"5\" ry=\"11\" transform=\"rotate(-40 21.7 25.7)\" fill=\"none\"/><ellipse cx=\"26.5\" cy=\"23.0\" rx=\"5\" ry=\"11\" transform=\"rotate(-20 26.5 23.0)\" fill=\"none\"/><ellipse cx=\"32.0\" cy=\"22.0\" rx=\"5\" ry=\"11\" transform=\"rotate(0 32.0 22.0)\" fill=\"none\"/><ellipse cx=\"37.5\" cy=\"23.0\" rx=\"5\" ry=\"11\" transform=\"rotate(20 37.5 23.0)\" fill=\"none\"/><ellipse cx=\"42.3\" cy=\"25.7\" rx=\"5\" ry=\"11\" transform=\"rotate(40 42.3 25.7)\" fill=\"none\"/><ellipse cx=\"45.9\" cy=\"30.0\" rx=\"5\" ry=\"11\" transform=\"rotate(60 45.9 30.0)\" fill=\"none\"/><ellipse cx=\"47.8\" cy=\"35.2\" rx=\"5\" ry=\"11\" transform=\"rotate(80 47.8 35.2)\" fill=\"none\"/><ellipse cx=\"32\" cy=\"44\" rx=\"11\" ry=\"12\" fill=\"none\"/><circle cx=\"32\" cy=\"30\" r=\"6\" fill=\"none\"/><\/g><path d=\"M37 30l4 1.5-4 1.5z\" fill=\"#e6d6b0\"/><path d=\"M36 33c2 2 2 5 0 6-1-2-1-4 0-6z\" fill=\"#e6d6b0\"/><circle cx=\"34\" cy=\"28\" r=\"1.2\" fill=\"#e6d6b0\"/><path d=\"M28 55v6M36 55v6\" stroke=\"#e6d6b0\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><\/svg>", "short": "Match the table, or be the Odd Bird"}, {"id": "scribble", "name": "Scribble Telephone", "color": "#2f5d8a", "mark": "<svg viewBox=\"0 0 64 64\"><path d=\"M8 50c6-8 10 4 16-4s8-14 14-8 6 12 12 6\" fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><g stroke=\"#e6d6b0\" stroke-width=\"2\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M40 8l10 10-20 20-12 3 3-12z\"/><path d=\"M36 12l10 10\"/><\/g><\/svg>", "short": "Draw it, guess it, pass it on"}, {"id": "trivia", "name": "Fast Finger Trivia", "color": "#5e3a5a", "mark": "<svg viewBox=\"0 0 64 64\"><path d=\"M36 8 L18 36 h13 l-4 20 l19-28 h-13 z\" fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><path d=\"M12 22l-4-2M10 32H5M52 22l4-2M54 32h5\" stroke=\"#e6d6b0\" stroke-width=\"2\" stroke-linecap=\"round\"/><\/svg>", "short": "Know it? Tap it fast"}, {"id": "insidejob", "name": "Inside Job", "color": "#3d3d5c", "mark": "<svg viewBox=\"0 0 120 84\"><g stroke=\"#e6d6b0\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M14 36 C22 22 44 20 60 30 C76 20 98 22 106 36 C102 54 82 62 70 52 C66 49 63 46 60 46 C57 46 54 49 50 52 C38 62 18 54 14 36Z\"/><path d=\"M14 36 C8 34 5 30 4 25 M106 36 C112 34 115 30 116 25\"/><ellipse cx=\"38\" cy=\"38\" rx=\"9\" ry=\"6\"/><ellipse cx=\"82\" cy=\"38\" rx=\"9\" ry=\"6\"/><\/g><\/svg>", "short": "Find the Mole who doesn't know where you are"}, {"id": "elephant", "name": "White Elephant Bluff", "color": "#a8432f", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.2\" stroke-linejoin=\"round\"><rect x=\"14\" y=\"28\" width=\"36\" height=\"26\" rx=\"2\"/><rect x=\"11\" y=\"20\" width=\"42\" height=\"9\" rx=\"2\"/><path d=\"M32 20v34\"/><path d=\"M32 20c-4-9-15-9-12-2 2 4 8 3 12 2zM32 20c4-9 15-9 12-2-2 4-8 3-12 2z\"/></g><\/svg>", "short": "Bid on mystery gifts. Some tips are fake"}, {"id": "naughty", "name": "Naughty or Nice", "color": "#6e2a3a", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 12h24v40H20z\"/><path d=\"M25 22l3 3 5-5M25 40l3 3 5-5\"/><path d=\"M25 30l6 6M31 30l-6 6\"/><path d=\"M37 23h3M37 33h3M37 41h3\"/></g><\/svg>", "short": "Confess anonymously, guess the room"}, {"id": "dice", "name": "Dirty Santa Dice", "color": "#8e2638", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M32 6l24 17-9 28H17L8 23z\"/><path d=\"M32 18l12 9-5 14H25l-5-14z\"/><path d=\"M32 6v12M56 23l-12 4M47 51l-8-10M17 51l8-10M8 23l12 4\"/></g><\/svg>", "short": "A shared die for your gift exchange: steal, swap, pass"}, {"id": "higher", "name": "Higher or Lower", "color": "#2f5d8a", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 32V14M13 22l9-9 9 9\"/><path d=\"M42 32v18M33 42l9 9 9-9\"/></g><\/svg>", "short": "Bible numbers: is the next one higher or lower?"}, {"id": "timeline", "name": "Timeline", "color": "#6b5a2e", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M10 32h44\"/><circle cx=\"16\" cy=\"32\" r=\"4\"/><circle cx=\"32\" cy=\"32\" r=\"4\"/><circle cx=\"48\" cy=\"32\" r=\"4\"/><path d=\"M16 24v-8M32 40v8M48 24v-8\"/></g><\/svg>", "short": "Put Bible events in order, earliest to latest"}, {"id": "verse", "name": "Finish the Verse", "color": "#2f7a6b", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.4\" stroke-linejoin=\"round\"><path d=\"M10 18c7-4 14-4 22 1v30c-8-5-15-5-22-1z\"/><path d=\"M54 18c-7-4-14-4-22 1v30c8-5 15-5 22-1z\"/><path d=\"M38 32h10\" stroke-linecap=\"round\"/></g><\/svg>", "short": "Fill in the missing word of a well-known verse"}, {"id": "whoami", "name": "Who Am I?", "color": "#8a4fbf", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.4\" stroke-linecap=\"round\"><circle cx=\"32\" cy=\"24\" r=\"10\"/><path d=\"M14 54c2-10 9-15 18-15s16 5 18 15\"/><path d=\"M28 21c0-4 8-4 8 0 0 3-4 3-4 6M32 31v.5\"/></g><\/svg>", "short": "Guess the Bible person from clues, the sooner the better"}];
 const PHONE=g=>g==="thankful"?"/":`/${g}/`;
-const VIEWS=["vStart","vLobby"];
+const VIEWS=["vStart","vLobby","vPodium"];
+const AVATARS=["🦊","🐻","🐼","🐨","🐯","🦁","🐸","🐵","🦉","🐧","🐢","🐙","🦄","🐝","🐶","🐱"];
+const AVC=["#ff6f92","#5aa8ff","#ffd44d","#6fe07a","#b48cff","#ff9f43","#3fd0c9","#ff7ad9"];
+const TEAMS=[{n:"Red",c:"#ff4f7b"},{n:"Blue",c:"#2f8cff"},{n:"Gold",c:"#ffc93c"},{n:"Green",c:"#2fb54a"}];
+const teamAv=t=>`<span class="av" style="background:${TEAMS[t].c}" aria-hidden="true">${["🔥","🌊","⭐","🍀"][t]}</span>`;
+const avHTML=a=>`<span class="av" style="background:${AVC[(a&&a.c)||0]}" aria-hidden="true">${(a&&a.e)||"🙂"}</span>`;
 function show(id){ VIEWS.forEach(v=>$(v).classList.toggle("hidden",v!==id)); document.body.classList.toggle("compact",id!=="vStart"); window.scrollTo(0,0); }
 function dialog(title,text,buttons){
   $("dT").textContent=title; $("dP").textContent=text;
@@ -294,11 +373,23 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("scrim").classLi
 const KEY="party-v1";
 let M={pid:"",name:"",code:"",hostId:""};
 try{ Object.assign(M, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+if(!M.av) M.av={e:AVATARS[Math.floor(Math.random()*AVATARS.length)],c:Math.floor(Math.random()*AVC.length)};
 if(!M.pid) M.pid=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,20);
-try{ if(!M.name){ for(const k of ["thankful-online-v1","gobble-online-v1","scribble-online-v1","chameleon-online-v1","trivia-online-v1","insidejob-online-v1","elephant-online-v1","naughty-online-v1","dice-online-v1","higher-online-v1","timeline-online-v1"]){ const t=JSON.parse(localStorage.getItem(k)||"{}"); if(t.name){ M.name=t.name; break; } } } }catch(e){}
+try{ if(!M.name){ for(const k of ["thankful-online-v1","gobble-online-v1","scribble-online-v1","chameleon-online-v1","trivia-online-v1","insidejob-online-v1","elephant-online-v1","naughty-online-v1","dice-online-v1","higher-online-v1","timeline-online-v1","verse-online-v1","whoami-online-v1"]){ const t=JSON.parse(localStorage.getItem(k)||"{}"); if(t.name){ M.name=t.name; break; } } } }catch(e){}
 const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(M)); }catch(e){} };
 save();
 $("oName").value=M.name||"";
+function avPicker(pick,cols,onChange){
+  const paint=()=>{
+    pick.innerHTML=AVATARS.map(e=>`<button type="button" role="radio" aria-checked="${M.av.e===e}" aria-label="${e}">${e}</button>`).join("");
+    cols.innerHTML=AVC.map((c,i)=>`<button type="button" role="radio" aria-checked="${M.av.c===i}" aria-label="Color ${i+1}" style="background:${c}"></button>`).join("");
+    pick.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{ M.av.e=AVATARS[i]; save(); paint(); if(navigator.vibrate) navigator.vibrate(8); onChange&&onChange(); });
+    cols.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{ M.av.c=i; save(); paint(); onChange&&onChange(); });
+    pick.querySelectorAll("button").forEach(b=>b.style.background=b.getAttribute("aria-checked")==="true"?AVC[M.av.c]:"");
+  };
+  paint();
+}
+avPicker($("avPick"),$("avCols"));
 const qc=(new URLSearchParams(location.search).get("code")||"").toUpperCase();
 if(/^[A-Z]{4}$/.test(qc)){
   // Arrived with a code: make joining the only obvious step
@@ -315,7 +406,7 @@ if(/^[A-Z]{4}$/.test(qc)){
 
 let V=null, poller=null, busy=false, fails=0, choice="", going=false;
 async function call(method,body){
-  const r=await fetch(method==="GET"?`/api/party?code=${encodeURIComponent(M.code)}`:"/api/party", method==="GET"?{cache:"no-store"}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const r=await fetch(method==="GET"?`/api/party?code=${encodeURIComponent(M.code)}&pid=${encodeURIComponent(M.pid)}`:"/api/party", method==="GET"?{cache:"no-store"}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({error:"The game server didn't answer."}));
   if(!r.ok){ const e=new Error(j.error||"Something went wrong."); e.status=r.status; throw e; }
   return j;
@@ -328,7 +419,7 @@ $("hostBtn").onclick=async()=>{
   const typed=$("oCode").value.trim();
   if(typed){ dialog("Join or host?",`You typed the code ${typed}. To get into that party, tap Join. Host starts a brand-new party with its own code.`,[{label:`Join ${typed}`,go:()=>$("joinBtn").click()},{label:"Host a new party instead",cls:"btn-quiet",go:()=>{ $("oCode").value=""; $("hostBtn").click(); }}]); return; }
   busy=true; $("oErr").textContent=""; $("hostBtn").textContent="Setting it up…";
-  try{ const j=await call("POST",{action:"create",pid:M.pid,name}); M.code=j.room.code; M.hostId=j.room.hostId; save(); goOnline(j); }catch(e){ $("oErr").textContent=e.message; }
+  try{ const j=await call("POST",{action:"create",pid:M.pid,name,av:M.av}); M.code=j.room.code; M.hostId=j.room.hostId; save(); goOnline(j); }catch(e){ $("oErr").textContent=e.message; }
   busy=false; $("hostBtn").textContent="Host a game night";
 };
 $("joinBtn").onclick=async()=>{
@@ -336,20 +427,21 @@ $("joinBtn").onclick=async()=>{
   const code=$("oCode").value.trim();
   if(code.length!==4){ $("oErr").textContent="Type the 4-letter code the host read out."; $("oCode").focus(); return; }
   busy=true; $("oErr").textContent="";
-  try{ M.code=code; const j=await call("POST",{action:"join",pid:M.pid,code,name}); M.hostId=j.room.hostId; save(); goOnline(j); }catch(e){ $("oErr").textContent=e.message; M.code=""; save(); }
+  try{ M.code=code; const j=await call("POST",{action:"join",pid:M.pid,code,name,av:M.av}); M.hostId=j.room.hostId; save(); goOnline(j); }catch(e){ $("oErr").textContent=e.message; M.code=""; save(); }
   busy=false;
 };
 function goOnline(j){ apply(j); clearInterval(poller); poller=setInterval(poll,1500); }
 async function poll(){
-  if(!M.code) return;
+  if(!M.code||document.hidden) return;
   try{ const j=await call("GET"); fails=0; $("net").classList.remove("on"); apply(j); }
   catch(e){ if(e.status===404){ stop(); dialog("This party has ended","The party expired or was closed. Host or join a new one.",[{label:"OK"}]); return; } if(++fails>=2) $("net").classList.add("on"); }
 }
 function stop(){ clearInterval(poller); poller=null; M.code=""; M.hostId=""; save(); $("net").classList.remove("on"); show("vStart"); }
 $("lLeave").onclick=()=>{
   const host=V&&V.room.hostId===M.pid;
-  if(host) dialog("End the game night?",`Everyone's phone goes back to the start screen, and party ${M.code} closes. You can host a new one anytime.`,[
-    {label:"End it for everyone",cls:"btn-hot",go:async()=>{ try{ await call("POST",{action:"end",pid:M.pid,code:M.code}); }catch(e){} stop(); }},{label:"Keep it going",cls:"btn-quiet"}]);
+  if(host) dialog("Wrap up the game night?","Show the winners on every phone and the TV, or close the party right away.",[
+    {label:"Show the winners",go:()=>api({action:"finish"})},
+    {label:"Close without winners",cls:"btn-hot",go:async()=>{ try{ await call("POST",{action:"end",pid:M.pid,code:M.code}); }catch(e){} stop(); }},{label:"Keep playing",cls:"btn-quiet"}]);
   else dialog("Leave the game night?","You can rejoin anytime with the same code.",[
     {label:"Leave",cls:"btn-hot",go:async()=>{ try{ await call("POST",{action:"leave",pid:M.pid,code:M.code}); }catch(e){} stop(); }},{label:"Stay",cls:"btn-quiet"}]);
 };
@@ -362,9 +454,53 @@ $("picks").innerHTML=GAMES.map(g=>`<button class="pick" type="button" data-g="${
 $("picks").querySelectorAll(".pick").forEach(b=>b.onclick=()=>{
   choice=b.dataset.g; const g=GAMES.find(x=>x.id===choice);
   $("picks").querySelectorAll(".pick").forEach(x=>{ x.classList.toggle("sel",x===b); x.setAttribute("aria-pressed",String(x===b)); });
-  $("lStart").disabled=false; $("lStart").textContent=`Start ${g.name}`; $("lStart").style.setProperty("--accent",g.color);
+  $("lStart").disabled=false; $("lQueue").disabled=false; $("lStart").textContent=`Start ${g.name}`; $("lStart").style.setProperty("--accent",g.color);
 });
 $("lStart").onclick=async()=>{ if(!choice) return; $("lStart").textContent="Starting…"; await api({action:"game",game:choice}); };
+$("lQueue").onclick=()=>{ if(!choice||!V) return; const q=[...V.room.queue,choice]; api({action:"queue",queue:q}); };
+$("lUpGo").onclick=()=>{ $("lUpGo").textContent="Starting…"; api({action:"game",next:true}); };
+$("avBtn").onclick=()=>{
+  dialog("Change your player","",[{label:"Done"}]);
+  const box=document.createElement("div"); box.innerHTML='<div class="avPick" id="avPick2"></div><div class="avCols" id="avCols2"></div>';
+  $("dP").replaceChildren(box);
+  avPicker($("avPick2"),$("avCols2"),()=>{ clearTimeout(window._avT); window._avT=setTimeout(()=>api({action:"avatar",av:M.av}),400); });
+};
+$("podMore").onclick=()=>api({action:"more"});
+$("takeBtn").onclick=()=>api({action:"takeover"});
+$("kidsSel").querySelectorAll("button").forEach(b=>b.onclick=()=>api({action:"kids",on:b.dataset.v==="1"}));
+$("teamSel").querySelectorAll("button").forEach(b=>b.onclick=()=>api({action:"teams",n:+b.dataset.v}));
+$("teamBtn").onclick=()=>{ const me=V.players.find(p=>p.id===M.pid); const n=V.room.teams; if(!me||!n) return;
+  dialog("Switch teams",`You're on the ${TEAMS[me.tm].n} team.`,TEAMS.slice(0,n).map((t,i)=>({label:`${t.n} team`+(i===me.tm?" (yours)":""),cls:i===me.tm?"btn-quiet":"btn-go",go:()=>{ if(i!==me.tm) api({action:"team",tm:i}); }}))); };
+// team standings: each team's average party points, so team size doesn't decide it
+function teamRows(j){
+  const n=j.room.teams, T=j.room.totals||{};
+  return TEAMS.slice(0,n).map((t,i)=>{ const m=j.players.filter(p=>p.tm===i); const sum=m.reduce((a,p)=>a+(T[p.id]||0),0); return {team:i,name:`${t.n} team`,n:m.length,pts:m.length?Math.round(sum/m.length*10)/10:0}; }).sort((a,b)=>b.pts-a.pts);
+}
+$("podClose").onclick=()=>dialog("Close the party?",`Everyone's phone goes back to the start screen, and party ${M.code} closes.`,[
+  {label:"Close it",cls:"btn-hot",go:async()=>{ try{ await call("POST",{action:"end",pid:M.pid,code:M.code}); }catch(e){} stop(); }},{label:"Not yet",cls:"btn-quiet"}]);
+const NAMEOF=id=>(GAMES.find(g=>g.id===id)||{name:id}).name;
+function standings(j){
+  const T=j.room.totals||{};
+  return j.players.map(p=>({...p,pts:T[p.id]||0})).sort((a,b)=>b.pts-a.pts);
+}
+function standHTML(rows){
+  let place=0;
+  return rows.map((p,i)=>{ if(i>0&&p.pts<rows[i-1].pts) place=i;
+    if("team" in p) return `<li><span class="r">${place+1}</span>${teamAv(p.team)}<span class="n">${esc(p.name)} <small style="opacity:.7">(${p.n})</small></span><span class="p">${p.pts}</span></li>`;
+    return `<li class="${p.id===M.pid?"me":""}"><span class="r">${place+1}</span>${avHTML(p.av)}<span class="n">${esc(p.name)}${p.id===M.pid?" (you)":""}</span><span class="p">${p.pts}</span></li>`; }).join("");
+}
+let podShown=false;
+function podium(j){
+  const teams=!!j.room.teams, rows=teams?teamRows(j):standings(j), host=j.room.hostId===M.pid;
+  const top=rows.slice(0,3);
+  $("mvpName").textContent=top[0]&&top[0].pts?(teams?`The ${top[0].name} wins!`:`${top[0].name} is the MVP!`):"Thanks for playing!";
+  const slot=(p,n)=>p?`<div class="pod p${n}">${n===1?'<span class="crown" aria-hidden="true">👑</span>':""}${teams?teamAv(p.team):avHTML(p.av)}<b>${esc(p.name)}</b><div class="blk">${p.pts}</div></div>`:"<div></div>";
+  const ph=slot(top[1],2)+slot(top[0],1)+slot(top[2],3);
+  if($("podium").dataset.h!==ph){ $("podium").dataset.h=ph; $("podium").innerHTML=ph; }
+  $("podList").innerHTML=standHTML(teams?standings(j):rows);
+  $("podHost").classList.toggle("hidden",!host); $("podWait").classList.toggle("hidden",host);
+  if(!podShown){ podShown=true; setTimeout(()=>{ if(window.leafBurst) leafBurst($("podium"),40); if(navigator.vibrate) navigator.vibrate([30,60,30]); },1200); }
+}
 
 function apply(j){
   V=j; const r=j.room;
@@ -372,14 +508,35 @@ function apply(j){
   M.hostId=r.hostId; save();
   $("lLeave").textContent=r.hostId===M.pid?"End party":"Leave";
   if(r.game){ if(!going){ going=true; location.href=`${PHONE(r.game)}?party=${r.code}`; } return; }
+  if(r.done){ if($("vPodium").classList.contains("hidden")) show("vPodium"); podium(j); return; }
+  podShown=false;
   if($("vLobby").classList.contains("hidden")) show("vLobby");
   const host=r.hostId===M.pid, hostName=(j.players.find(p=>p.id===r.hostId)||{name:"The host"}).name;
   $("lCode").textContent=r.code;
   $("lMeta").textContent=`Everyone joins at ${location.host}/party with this code`;
   $("lCount").textContent=j.players.length===1?"1 player so far":`${j.players.length} players so far`;
-  $("lList").innerHTML=j.players.map(p=>`<li><span class="nm">${esc(p.name)}</span>${p.id===r.hostId?'<span class="badge">Host</span>':""}${p.id===M.pid?'<span class="me">You</span>':""}${host&&p.id!==r.hostId?`<button class="rm" type="button" data-k="${p.id}">Remove</button>`:""}</li>`).join("");
+  $("lList").innerHTML=j.players.map(p=>`<li>${avHTML(p.av)}<span class="nm">${esc(p.name)}</span>${p.id===r.hostId?'<span class="badge">Host</span>':""}${p.id===M.pid?'<span class="me">You</span>':""}${host&&p.id!==r.hostId?`<button class="rm" type="button" data-k="${p.id}">Remove</button>`:""}</li>`).join("");
   $("lList").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ const n=(j.players.find(p=>p.id===b.dataset.k)||{}).name; dialog(`Remove ${n}?`,"Use this if someone joined twice or left.",[{label:"Remove",cls:"btn-hot",go:()=>api({action:"kick",who:b.dataset.k})},{label:"Cancel",cls:"btn-quiet"}]); });
   $("lHost").classList.toggle("hidden",!host); $("lWait").classList.toggle("hidden",host);
+  const rows=standings(j);
+  $("lStand").classList.toggle("hidden",!rows.some(p=>p.pts));
+  $("lStandList").innerHTML=(r.teams?standHTML(teamRows(j)):"")+standHTML(rows);
+  M.kids=!!r.kids; save();
+  document.documentElement.classList.toggle("kids",!!r.kids);
+  $("kidsSel").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",(x.dataset.v==="1")===!!r.kids));
+  $("teamSel").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",+x.dataset.v===(r.teams||0)));
+  $("teamBtn").classList.toggle("hidden",!r.teams);
+  if(r.teams){
+    $("lList").innerHTML=TEAMS.slice(0,r.teams).map((t,i)=>`<li class="tmHead"><i style="background:${t.c}"></i>${t.n} team</li>`+j.players.filter(p=>p.tm===i).map(p=>`<li>${avHTML(p.av)}<span class="nm">${esc(p.name)}</span>${p.id===r.hostId?'<span class="badge">Host</span>':""}${p.id===M.pid?'<span class="me">You</span>':""}${host&&p.id!==r.hostId?`<button class="rm" type="button" data-k="${p.id}">Remove</button>`:""}</li>`).join("")).join("");
+  $("lList").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ const n=(j.players.find(p=>p.id===b.dataset.k)||{}).name; dialog(`Remove ${n}?`,"Use this if someone joined twice or left.",[{label:"Remove",cls:"btn-hot",go:()=>api({action:"kick",who:b.dataset.k})},{label:"Cancel",cls:"btn-quiet"}]); });
+  }
+  const Q=r.queue||[];
+  $("lUp").classList.toggle("hidden",!Q.length);
+  $("lUpList").innerHTML=Q.map((g,i)=>`<li><span>${esc(NAMEOF(g))}</span><button type="button" data-qi="${i}" aria-label="Remove ${esc(NAMEOF(g))}">Remove</button></li>`).join("");
+  $("lUpList").querySelectorAll("[data-qi]").forEach(b=>b.onclick=()=>api({action:"queue",queue:Q.filter((_,i)=>i!==+b.dataset.qi)}));
+  $("lUpGo").textContent=Q.length?`Start ${NAMEOF(Q[0])}`:"Start";
+  $("lQueue").disabled=!choice;
+  $("lTake").classList.toggle("hidden",host||!j.hostAway);
   if(!host){ $("wTitle").textContent="You're in!"; $("wText").textContent=`Waiting for ${hostName} to pick a game`; }
 }
 
@@ -388,5 +545,7 @@ if(M.code&&(!qc||qc===M.code)){ show("vStart"); call("GET").then(j=>{ if(j.playe
 else show("vStart");
 }
 </script>
+<script src="/festive.js"></script>
+<script src="/fx.js"></script>
 </body>
 </html>

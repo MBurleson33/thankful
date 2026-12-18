@@ -19,7 +19,8 @@ async function redis(cmds) {
 }
 const K = code => ({ room: P + "room:" + code, players: P + "players:" + code, slips: P + "slips:" + code, votes: P + "votes:" + code });
 const pairs = arr => { const o = {}; for (let i = 0; i < (arr || []).length; i += 2) o[arr[i]] = arr[i + 1]; return o; };
-const cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 20);
+const { clean: filterWords } = require("./_filter.js");
+const cleanName = n => filterWords(String(n || "").replace(/\s+/g, " ").trim().slice(0, 20));
 const cleanId = s => String(s || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
 
 async function loadRaw(code) {
@@ -134,7 +135,7 @@ module.exports = async (req, res) => {
     } else if (action === "slip") {
       if (!inRoom) return send(403, { error: "Join the game first." });
       if (room.phase !== "collect") return send(400, { error: "The reveal already started. You can add an answer next game." });
-      const text = String(body.text || "").replace(/\s+/g, " ").trim().slice(0, 200);
+      const text = filterWords(String(body.text || "").replace(/\s+/g, " ").trim().slice(0, 200));
       if (text.length < 2) return send(400, { error: "Write what you're thankful for." });
       await redis([["HSET", k.slips, pid, text], ...touch]);
     } else if (action === "vote") {
@@ -149,7 +150,7 @@ module.exports = async (req, res) => {
       if (!isHost) return send(403, { error: "Only the host can do that." });
       if (action === "prompt") {
         if (room.phase !== "collect") return send(400, { error: "Change the prompt before the reveal starts." });
-        room.prompt = String(body.prompt || "").replace(/\s+/g, " ").trim().slice(0, 90);
+        room.prompt = filterWords(String(body.prompt || "").replace(/\s+/g, " ").trim().slice(0, 90));
         await saveRoom();
       } else if (action === "kick") {
         const who = cleanId(body.who);

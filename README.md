@@ -49,3 +49,19 @@ At `/higher/` (TV mode at `/higher/tv.html`), using `api/higher.js`. A Bible fac
 ## Timeline
 
 At `/timeline/` (TV mode at `/timeline/tv.html`), using `api/timeline.js`. Each round everyone gets the same 4 or 5 Bible events in a jumbled order and taps them in from earliest to latest (tap a placed event to send it back), then locks in. 100 points per event in the right spot, plus a 200-500 speed bonus for a perfect order. If time runs out, whatever is placed is sent and counts. The reveal shows the real order with references, which spots each player got right, and how many got each spot. Each round draws from one of the chosen categories (Old Testament, Life of Jesus, Early church), rotating between them; the host picks 5/8/10 rounds, 4 or 5 events, and 30/45/60 seconds. Events live server-side in `api/_timeline-events.js` (references would give the order away, so they stay hidden until the reveal). 2+ players, works with party mode.
+
+## Finish the Verse
+
+At `/verse/` (TV at `/verse/tv.html`), using `api/verse.js` on the trivia engine with `api/_verse-bank.js`: well-known King James verses with one word missing and four choices. Speed + streak scoring like Fast Finger Trivia. Old Testament, New Testament, and a Kids set for Kids mode.
+
+## Who Am I?
+
+At `/whoami/` (TV at `/whoami/tv.html`), using `api/whoami.js` (trivia engine) with `api/_whoami-bank.js`: a Bible person is revealed one clue at a time (one more every quarter of the round), and everyone picks the name from four. First clue 1,000 points, then 750, 500, 300, plus streaks. Only the clues shown so far are sent to phones.
+
+## Bible Scribble
+
+Scribble Telephone with **Phrase ideas: Bible** turned on in its lobby (or opened as `/scribble/?bible=1`): the idea button suggests Bible stories to draw.
+
+## Party extras
+
+Avatars, night standings (1st 5 points, 2nd 3, 3rd 2, everyone else who played 1, counted when the host moves on), an Up next queue, an MVP podium, Kids mode (easier questions, 1.5x time, bigger text) and Teams (2-4; team score is the members' average). `fx.js` adds TV sounds, emoji reactions (`api/react.js`), haptics and sliding leaderboards to every page.

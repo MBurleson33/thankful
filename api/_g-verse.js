@@ -1,17 +1,18 @@
-// Naughty or Nice room sync. Each round the host reveals a Christmas confession. Everyone secretly answers
-// Naughty ("I've done it") or Nice ("Never"), and guesses how many people in the room said Naughty.
-// An exact guess scores 3, off by one scores 1. Answers are anonymous: only the count is ever shown.
-// Phases: lobby -> q (answer + guess) -> ans (reveal + scores) -> ... -> final.
+// Finish the Verse room sync (runs on the trivia engine). Everyone picks the missing word of a well-known verse;
+// correct answers score 500-1000 points depending on speed, plus a streak bonus.
+// Phases: lobby -> q (get-ready countdown, then answering) -> ans (reveal + scores) -> ... -> final.
 // Upstash Redis via REST (plain fetch); rooms expire after a day.
 // Env: KV_REST_API_URL + KV_REST_API_TOKEN (Vercel Storage) or UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN.
-const { PROMPTS } = require("./_naughty-prompts.js");
+const { CATS } = require("./_verse-bank.js");
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const TTL = 60 * 60 * 24;
-const P = "naughty:";
+const P = "verse:";
 const CODE_RE = /^[A-Z]{4}$/;
-const COUNTS = [6, 8, 10, 12];
-const EXACT = 3, CLOSE = 1;
+const READY_MS = 3500;       // "get ready" countdown before each verse
+const GRACE_MS = 600;        // network slack after the timer hits zero
+const CAT_IDS = Object.keys(CATS).filter(c => c !== "kids");   // Kids is chosen with the Kids mode switch
+const roundSecs = room => room.kids ? Math.min(60, Math.round(room.secs * 1.5)) : room.secs;
 
 async function redis(cmds) {
   const r = await fetch(`${URL_}/pipeline`, {
@@ -25,26 +26,31 @@ async function redis(cmds) {
 }
 const K = code => ({ room: P + "room:" + code, players: P + "players:" + code, answers: P + "answers:" + code, lock: P + "lock:" + code });
 const pairs = arr => { const o = {}; for (let i = 0; i < (arr || []).length; i += 2) o[arr[i]] = arr[i + 1]; return o; };
-const cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 20);
+const { clean: filterWords } = require("./_filter.js");
+const cleanName = n => filterWords(String(n || "").replace(/\s+/g, " ").trim().slice(0, 20));
 const cleanId = s => String(s || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
-const cleanText = s => String(s || "").replace(/\s+/g, " ").trim().slice(0, 120);
 const parse = v => { try { return v ? JSON.parse(v) : null; } catch (e) { return null; } };
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-// pick a fresh confession this room hasn't seen yet
-function nextPrompt(room) {
+// Build this game's verse list from the chosen categories, skipping ones this room has already seen
+function buildDeck(room) {
+  const cats = room.kids ? ["kids"] : (room.cats && room.cats.length ? room.cats : CAT_IDS).filter(c => CATS[c] && c !== "kids");
+  const all = cats.flatMap(c => CATS[c].qs.map((_, i) => `${c}:${i}`));
   const seen = new Set(room.seen || []);
-  let pool = PROMPTS.map((_, i) => i).filter(i => !seen.has(i));
-  if (!pool.length) { room.seen = []; pool = PROMPTS.map((_, i) => i); }
-  const i = shuffle(pool)[0];
-  room.seen = [...(room.seen || []), i].slice(-200);
-  return PROMPTS[i];
+  let pool = all.filter(id => !seen.has(id));
+  if (pool.length < room.count) { room.seen = (room.seen || []).filter(id => !all.includes(id)); pool = all.slice(); }
+  return shuffle(pool).slice(0, Math.min(room.count, pool.length));
 }
-function openRound(room, players, text) {
-  room.prompt = text || nextPrompt(room);
-  room.custom = !!text;
-  room.size = players.length;   // how many could answer when the round opened (for the guess range)
-  room.phase = "q"; room.result = null;
+function loadQuestion(room) {
+  const id = room.deck[room.qi];
+  const [c, i] = id.split(":");
+  const [text, right, ...wrong] = CATS[c].qs[+i];
+  const choices = shuffle([right, ...wrong]);
+  room.cur = { id, cat: CATS[c].name, text, choices, correct: choices.indexOf(right) };
+  room.qAt = Date.now() + READY_MS;
+  room.qEnd = room.qAt + roundSecs(room) * 1000;
+  room.phase = "q";
+  room.seen = [...(room.seen || []), id].slice(-400);
 }
 
 async function loadRaw(code) {
@@ -58,34 +64,36 @@ async function loadRaw(code) {
   for (const [id, v] of Object.entries(pairs(answers))) { const j = parse(v); if (j) ans[id] = j; }
   return { room: JSON.parse(room), players: pl, answers: ans };
 }
-const answeredNow = (room, a) => a && a.game === room.game && a.qi === room.qi;
 
-// Close the round once (everyone's in, or the host says so) and score it
+// Close the current verse once (time's up or everyone answered) and score it
 async function maybeClose(raw, force) {
   const { room, players, answers } = raw;
   if (room.phase !== "q") return false;
-  const everyone = players.length > 0 && players.every(p => answeredNow(room, answers[p.id]));
-  if (!force && !everyone) return false;
+  const now = Date.now();
+  const everyone = players.length > 0 && players.every(p => answers[p.id] && answers[p.id].q === room.qi);
+  if (!force && !everyone && now < room.qEnd + GRACE_MS) return false;
   const k = K(room.code);
   const [got] = await redis([["SET", `${k.lock}:${room.game}:${room.qi}`, "1", "NX", "EX", 600]]);
   if (got !== "OK") return false;
-  const cur = players.map(p => ({ p, a: answeredNow(room, answers[p.id]) ? answers[p.id] : null })).filter(x => x.a);
-  const naughty = cur.filter(x => x.a.n).length;
-  room.scores = room.scores || {};
-  const res = {};
-  for (const { p, a } of cur) {
-    const off = Math.abs(a.g - naughty);
-    const pts = off === 0 ? EXACT : off === 1 ? CLOSE : 0;
+  const res = {}, counts = [0, 0, 0, 0];
+  room.scores = room.scores || {}; room.streaks = room.streaks || {};
+  for (const p of players) {
+    const a = answers[p.id];
+    if (!a || a.q !== room.qi) { room.streaks[p.id] = 0; res[p.id] = { c: -1, ok: false, pts: 0 }; continue; }
+    counts[a.c] = (counts[a.c] || 0) + 1;
+    const ok = a.c === room.cur.correct;
+    let pts = 0;
+    if (ok) {
+      const frac = Math.min(1, Math.max(0, a.ms / (room.secs * 1000)));
+      pts = Math.round((1000 - 500 * frac) / 10) * 10;
+      room.streaks[p.id] = (room.streaks[p.id] || 0) + 1;
+      pts += Math.min(300, (room.streaks[p.id] - 1) * 100);
+    } else room.streaks[p.id] = 0;
     room.scores[p.id] = (room.scores[p.id] || 0) + pts;
-    room.exact = room.exact || {};
-    if (off === 0) room.exact[p.id] = (room.exact[p.id] || 0) + 1;
-    res[p.id] = { g: a.g, pts, off };
+    res[p.id] = { c: a.c, ok, pts, ms: a.ms, streak: room.streaks[p.id] };
   }
-  // guesses tally (how many guessed each number) is fine to share; who answered what is not
-  const guesses = {};
-  cur.forEach(x => { guesses[x.a.g] = (guesses[x.a.g] || 0) + 1; });
-  room.result = { naughty, total: cur.length, res, guesses };
-  room.history = [...(room.history || []), { prompt: room.prompt, naughty, total: cur.length }];
+  const fastest = Object.entries(res).filter(([, r]) => r.ok).sort((x, y) => x[1].ms - y[1].ms)[0];
+  room.result = { res, counts, fastest: fastest ? fastest[0] : null };
   room.phase = "ans";
   await redis([["SET", k.room, JSON.stringify(room), "EX", TTL]]);
   return true;
@@ -94,27 +102,17 @@ async function maybeClose(raw, force) {
 function view(raw, me) {
   const { room, players, answers } = raw;
   const out = {
-    room: { code: room.code, hostId: room.hostId, phase: room.phase, game: room.game || 0, qi: room.qi || 0, count: room.count, total: room.count,
-            scores: room.scores || {}, prevRanks: room.prevRanks || {}, exact: EXACT, close: CLOSE },
-    players: players.map(p => ({ id: p.id, name: p.name, answered: room.phase === "q" && answeredNow(room, answers[p.id]) })),
+    room: { code: room.code, hostId: room.hostId, phase: room.phase, game: room.game || 0, qi: room.qi, total: (room.deck || []).length,
+            secs: room.secs, count: room.count, kids: !!room.kids, cats: room.cats || [], scores: room.scores || {}, streaks: room.streaks || {}, prevRanks: room.prevRanks || {} },
+    players: players.map(p => ({ id: p.id, name: p.name, answered: !!(answers[p.id] && answers[p.id].q === room.qi && room.phase === "q") })),
+    catList: CAT_IDS.map(id => ({ id, name: CATS[id].name, n: CATS[id].qs.length })),
   };
   if (room.phase === "q" || room.phase === "ans") {
-    out.q = { prompt: room.prompt, custom: !!room.custom, max: Math.max(room.size || 0, players.length) };
+    out.q = { text: room.cur.text, cat: room.cur.cat, choices: room.cur.choices, qAt: room.qAt, qEnd: room.qEnd };
     const mine = answers[me];
-    out.mine = answeredNow(room, mine) ? { n: mine.n, g: mine.g } : null;   // only your own answer comes back to you
+    out.myAnswer = mine && mine.q === room.qi ? mine.c : -1;
   }
-  if (room.phase === "ans") out.result = room.result;
-  if (room.phase === "final") {
-    out.history = room.history || [];
-    const ex = Object.entries(room.exact || {}).sort((a, b) => b[1] - a[1]);
-    out.awards = { reader: ex.length ? { id: ex[0][0], n: ex[0][1] } : null };
-    const hist = room.history || [];
-    if (hist.length) {
-      const pct = h => h.total ? h.naughty / h.total : 0;
-      out.awards.naughtiest = hist.slice().sort((a, b) => pct(b) - pct(a))[0];
-      out.awards.nicest = hist.slice().sort((a, b) => pct(a) - pct(b))[0];
-    }
-  }
+  if (room.phase === "ans") { out.q.correct = room.cur.correct; out.result = room.result; }
   return out;
 }
 
@@ -152,12 +150,12 @@ module.exports = async (req, res) => {
       for (let tries = 0; tries < (want ? 1 : 8); tries++) {
         let code = ""; for (let i = 0; i < 4; i++) code += L[Math.floor(Math.random() * L.length)];
         if (want) code = want;
-        const room = { code, hostId: pid, phase: "lobby", game: 0, qi: 0, count: 8, prompt: "", scores: {}, seen: [] };
+        const room = { code, hostId: pid, phase: "lobby", game: 0, qi: 0, deck: [], cur: null, secs: 20, count: 15, cats: [], scores: {}, streaks: {}, seen: [] };
         const k = K(code);
         const [ok] = await redis([["SET", k.room, JSON.stringify(room), "NX", "EX", TTL]]);
         if (ok !== "OK") {
           if (!want) continue;
-          const ex = await loadRaw(want);   // party mode: this party's room already exists
+          const ex = await loadRaw(want);   // party mode: this party's verse room already exists
           if (!ex) continue;
           if (ex.room.hostId !== pid) return send(409, { error: "That party code is already in use by another game. Start a new party." });
           return send(200, view(ex, pid));
@@ -190,13 +188,16 @@ module.exports = async (req, res) => {
       if (!isHost) await redis([["HDEL", k.players, pid], ["HDEL", k.answers, pid]]);
     } else if (action === "answer") {
       if (!inRoom) return send(403, { error: "Join the game first." });
-      if (room.phase !== "q") return send(400, { error: "This round is closed." });
-      if (+body.qi !== room.qi) return send(400, { error: "That answer was for a different round." });
-      const n = body.n === true || body.n === "naughty";
-      const max = Math.max(room.size || 0, raw.players.length);
-      const g = Math.floor(+body.g);
-      if (!Number.isFinite(g) || g < 0 || g > max) return send(400, { error: `Guess a number from 0 to ${max}.` });
-      await redis([["HSET", k.answers, pid, JSON.stringify({ game: room.game, qi: room.qi, n, g })], ...touch]);
+      if (room.phase !== "q") return send(400, { error: "Too late! This verse is closed." });
+      const now = Date.now();
+      if (now < room.qAt - 300) return send(400, { error: "Wait for the verse to appear." });
+      if (now > room.qEnd + GRACE_MS) return send(400, { error: "Time's up!" });
+      const c = +body.c;
+      if (![0, 1, 2, 3].includes(c) || +body.qi !== room.qi) return send(400, { error: "That answer didn't count. Try again." });
+      const prev = raw.answers[pid];
+      if (prev && prev.q === room.qi) return send(200, view(raw, pid));   // answers lock in
+      const ms = Math.max(0, now - room.qAt);
+      await redis([["HSET", k.answers, pid, JSON.stringify({ q: room.qi, c, ms })], ...touch]);
       raw = await loadRaw(code);
       if (await maybeClose(raw)) raw = await loadRaw(code);
       return send(200, view(raw, pid));
@@ -207,39 +208,37 @@ module.exports = async (req, res) => {
         if (who && who !== room.hostId) await redis([["HDEL", k.players, who], ["HDEL", k.answers, who]]);
       } else if (action === "settings") {
         if (room.phase !== "lobby") return send(400, { error: "Change settings in the lobby." });
-        if (COUNTS.includes(+body.count)) room.count = +body.count;
+        if ([10, 15, 20].includes(+body.count)) room.count = +body.count;
+        if ([10, 15, 20, 30].includes(+body.secs)) room.secs = +body.secs;
+        if (Array.isArray(body.cats)) room.cats = body.cats.map(String).filter(c => CATS[c]);
+        if ("kids" in body) room.kids = !!body.kids;
         await saveRoom();
       } else if (action === "start") {
-        if (raw.players.length < 3) return send(400, { error: "You need at least 3 players." });
-        if (COUNTS.includes(+body.count)) room.count = +body.count;
-        room.game = (room.game || 0) + 1; room.qi = 0; room.scores = {}; room.exact = {}; room.prevRanks = {}; room.history = [];
+        if (raw.players.length < 2) return send(400, { error: "You need at least 2 players." });
+        if ([10, 15, 20].includes(+body.count)) room.count = +body.count;
+        if ([10, 15, 20, 30].includes(+body.secs)) room.secs = +body.secs;
+        if (Array.isArray(body.cats)) room.cats = body.cats.map(String).filter(c => CATS[c]);
+        if ("kids" in body) room.kids = !!body.kids;
+        room.game = (room.game || 0) + 1; room.scores = {}; room.streaks = {}; room.prevRanks = {}; room.result = null;
         raw.players.forEach(p => room.scores[p.id] = 0);
-        openRound(room, raw.players);
+        room.deck = buildDeck(room); room.qi = 0;
+        if (!room.deck.length) return send(400, { error: "Pick at least one category." });
+        loadQuestion(room);
         await redis([["DEL", k.answers]]); await saveRoom();
-      } else if (action === "swap") {
-        // host skips this confession (or writes their own) before anyone answers
-        if (room.phase !== "q") return send(400, { error: "You can only change the confession during a round." });
-        if (raw.players.some(p => answeredNow(room, raw.answers[p.id]))) return send(400, { error: "Someone already answered this one. Close it or keep going." });
-        const text = cleanText(body.text);
-        if (body.text !== undefined && text.length < 4) return send(400, { error: "Write a confession, like \"I've re-gifted a present\"." });
-        openRound(room, raw.players, text || "");
-        await saveRoom();
       } else if (action === "close") {
-        if (room.phase !== "q") return send(400, { error: "No round is open." });
-        const inN = raw.players.filter(p => answeredNow(room, raw.answers[p.id])).length;
-        if (inN < Math.min(3, raw.players.length)) return send(400, { error: "Wait for at least 3 answers, so nobody's answer gets given away." });
+        // host ends the verse early (someone's away from their phone)
+        if (room.phase !== "q") return send(400, { error: "No verse is open." });
         if (await maybeClose(raw, true)) raw = await loadRaw(code);
         return send(200, view(raw, pid));
       } else if (action === "next") {
-        if (room.phase !== "ans") return send(400, { error: "Finish this round first." });
-        if (body.qi !== undefined && +body.qi !== room.qi) return send(200, view(raw, pid));   // double tap
+        if (room.phase !== "ans") return send(400, { error: "Finish this verse first." });
+        if (+body.qi !== room.qi && body.qi !== undefined) return send(200, view(raw, pid));   // double tap
         room.prevRanks = rankMap();
         for (const p of raw.players) if (!(p.id in room.scores)) room.scores[p.id] = 0;
-        if (room.qi >= room.count - 1) room.phase = "final";
-        else { room.qi++; openRound(room, raw.players); }
+        if (room.qi >= room.deck.length - 1) room.phase = "final";
+        else { room.qi++; loadQuestion(room); }
         await saveRoom();
       } else if (action === "end") {
-        if (room.phase === "q") return send(400, { error: "Close this round first." });
         room.phase = "final"; await saveRoom();
       } else if (action === "lobby") {
         room.phase = "lobby"; room.result = null; await redis([["DEL", k.answers]]); await saveRoom();

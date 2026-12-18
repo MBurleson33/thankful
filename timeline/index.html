@@ -370,6 +370,8 @@ body.inPlay .rulesFab{display:none}
       <div class="goal" id="sizeSel"><button type="button" data-v="4">4 (easier)</button><button type="button" data-v="5" class="sel">5</button></div>
       <div class="lbl">Time per round</div>
       <div class="goal" id="secsSel"><button type="button" data-v="30">30 sec</button><button type="button" data-v="45" class="sel">45 sec</button><button type="button" data-v="60">60 sec</button></div>
+      <div class="lbl">Kids mode</div>
+      <div class="goal" id="kidsSel"><button type="button" data-v="0" class="sel">Off</button><button type="button" data-v="1">On: easier, more time</button></div>
       <button class="btn btn-go" id="lStart" type="button">Start the game</button>
       <p class="hint" id="lHint" style="text-align:center"></p>
       <button class="btn btn-quiet offLink" id="lTv" type="button">Show it on a TV or laptop</button>
@@ -504,7 +506,7 @@ $("joinBtn").onclick=async()=>{
   try{ O.code=code; const j=await call("POST",{action:"join",pid:O.pid,code,name}); oSave(); goOnline(j); }catch(e){ $("oErr").textContent=e.message; O.code=""; oSave(); }
   busy=false;
 };
-function goOnline(j){ L={phase:"",key:""}; apply(j); clearInterval(poller); poller=setInterval(poll,1200); }
+function goOnline(j){ L={phase:"",key:""}; apply(j); clearInterval(poller); poller=gnLoop(poll,1200,()=>{try{return V.room.phase}catch(e){try{return J.room.phase}catch(x){return ""}}}); }
 async function poll(){
   if(!O.code) return;
   try{ const j=await call("GET"); fails=0; $("net").classList.remove("on"); apply(j); }
@@ -521,18 +523,22 @@ const tvUrl=()=>`${location.origin}${location.pathname.replace(/[^/]*$/,"")}tv.h
 $("lTv").onclick=()=>dialog("Show it on a TV",`On the TV or laptop, open ${tvUrl().replace(/^https?:\/\//,"")}`,[{label:"Copy the link",go:async()=>{ try{ await navigator.clipboard.writeText(tvUrl()); }catch(e){} }},{label:"Close",cls:"btn-quiet"}]);
 
 // ---------- lobby settings
+let kids=!!(window.PARTY&&window.PARTY.kids), kidsSent=false;
 let cats=[], count=8, secs=45, size=5;
-function sendSettings(){ api({action:"settings",cats,count,secs,size}); }
+function sendSettings(){ api({action:"settings",kids,cats,count,secs,size}); }
 $("sizeSel").querySelectorAll("button").forEach(b=>b.onclick=()=>{ size=+b.dataset.v; paintSel(); sendSettings(); });
 $("countSel").querySelectorAll("button").forEach(b=>b.onclick=()=>{ count=+b.dataset.v; paintSel(); sendSettings(); });
 $("secsSel").querySelectorAll("button").forEach(b=>b.onclick=()=>{ secs=+b.dataset.v; paintSel(); sendSettings(); });
+$("kidsSel").querySelectorAll("button").forEach(b=>b.onclick=()=>{ kids=b.dataset.v==="1"; paintSel(); sendSettings(); });
 function paintSel(){
+  $("kidsSel").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",(x.dataset.v==="1")===kids));
+  $("cats").classList.toggle("off",kids);
   $("countSel").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",+x.dataset.v===count));
   $("secsSel").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",+x.dataset.v===secs));
   $("sizeSel").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",+x.dataset.v===size));
   $("cats").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x.dataset.c==="*"?!cats.length:cats.includes(x.dataset.c)));
 }
-$("lStart").onclick=()=>api({action:"start",cats,count,secs,size});
+$("lStart").onclick=()=>api({action:"start",kids,cats,count,secs,size});
 $("qClose").onclick=()=>{
   const left=V.players.filter(p=>!p.answered).map(p=>p.name);
   dialog("Close this round?",left.length?`Still waiting on ${left.join(", ")}. They'll get 0 for this round.`:"Everyone's in.",[{label:"Close it",cls:"btn-hot",go:()=>api({action:"close"})},{label:"Keep waiting",cls:"btn-quiet"}]);
@@ -565,8 +571,9 @@ function paintLobby(){
       paintSel(); sendSettings();
     });
   }
+  if(isHost()&&!kidsSent&&kids&&!r.kids){ kidsSent=true; sendSettings(); } else { kidsSent=true; kids=!!r.kids; }
   cats=r.cats||[]; count=r.count||8; secs=r.secs||45; size=r.size||5; paintSel();
-  const catNames=cats.length?cats.map(c=>(V.catList.find(x=>x.id===c)||{}).name).join(", "):"Everything";
+  const catNames=kids?"Kids mode":(cats.length?cats.map(c=>(V.catList.find(x=>x.id===c)||{}).name).join(", "):"Everything");
   if(isHost()){ $("lStart").disabled=n<2; $("lHint").textContent=n<2?"Need at least 2 players.":`${count} rounds · ${size} events · ${secs} seconds · ${catNames}`; }
   else $("lWait").innerHTML=`<span class="dotty">Waiting for the host to start</span><br><span style="font-style:normal;font-size:15px">${esc(`${count} rounds · ${catNames}`)}</span>`;
 }
@@ -667,6 +674,7 @@ function paintFinal(){
 
 function apply(j){
   V=j; const r=j.room;
+  document.documentElement.classList.toggle("kids",!!r.kids||!!(window.PARTY&&window.PARTY.kids));
   if(typeof j.now==="number") skew=j.now-Date.now();
   if(!j.players.some(p=>p.id===O.pid)){ stopOnline(); dialog("You're not in this game","The host may have removed you. You can join again with the code.",[{label:"OK"}]); return; }
   const key=`${r.phase}:${r.game}:${r.qi}`, changed=L.key!==key;
@@ -692,5 +700,6 @@ else if(O.code){ show("vStart"); call("GET").then(goOnline).catch(()=>{ O.code="
 else show("vStart");
 }
 </script>
+<script src="/fx.js"></script>
 </body>
 </html>

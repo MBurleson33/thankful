@@ -141,6 +141,29 @@ body{color:var(--ink);font-family:var(--sans);overflow:hidden;background-color:v
 .playing{display:grid;place-items:center;text-align:center}
 .playing .pcard{width:min(76vw,1200px);padding:3.4vw 4vw;transform:none}
 .playing .pcard .q{font-size:clamp(44px,5.6vw,108px)}
+
+.av{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;line-height:1;flex:none;border:2px solid #140b45;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.chip .av{width:1.6em;height:1.6em;margin-right:.2em}
+.stand{list-style:none;margin:0;padding:0;display:grid;gap:.5vw}
+.stand li{display:flex;align-items:center;gap:1vw;font-weight:800;font-size:clamp(18px,1.6vw,30px)}
+.stand li .r{width:1.6em;text-align:center;font-family:var(--serif);color:var(--muted)}
+.stand li .n{flex:1}
+.stand li .p{font-family:var(--serif)}
+.podiumTV{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vw;padding:1vw 4vw}
+.podiumTV .mvp{margin:0;font-size:clamp(40px,5vw,96px)}
+.podium{display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:end;gap:2vw;width:min(70vw,1100px);margin-top:1vw}
+.pod{display:flex;flex-direction:column;align-items:center;gap:.6vw;animation:podUp .9s cubic-bezier(.2,.9,.3,1.2) both}
+.pod .av{font-size:clamp(36px,4vw,80px)}
+.pod b{font-size:clamp(20px,2vw,38px)}
+.pod .blk{width:100%;border-radius:1.4vw 1.4vw .5vw .5vw;display:grid;place-items:center;font-family:var(--serif);font-size:clamp(32px,4vw,76px);color:#3b1d00;border:3px solid #140b45;box-shadow:inset 0 4px 0 rgba(255,255,255,.4),inset 0 -8px 0 rgba(0,0,0,.15)}
+.pod.p1 .blk{height:22vh;background:linear-gradient(180deg,#ffe066,#ffb21e)}
+.pod.p2 .blk{height:15vh;background:linear-gradient(180deg,#eef0ff,#b9bfe0)}
+.pod.p3 .blk{height:10vh;background:linear-gradient(180deg,#ffc9a0,#e08a4c)}
+.pod.p1{animation-delay:1.6s}.pod.p2{animation-delay:.9s}.pod.p3{animation-delay:.2s}
+.pod .crown{font-size:clamp(30px,3vw,60px);margin-bottom:-1vw}
+.standTV{width:min(60vw,900px);margin-top:1.5vw;padding:1.2vw 2vw}
+@keyframes podUp{from{opacity:0;transform:translateY(25vh)}}
+@media (prefers-reduced-motion:reduce){.pod{animation:none}}
 </style>
 <link rel="stylesheet" href="/night.css">
 <style id="night-scope">.sheet,.chip,.chip.on i,.slip,.wall .card{background-image:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 45%);box-shadow:0 0 0 2px #140b45,inset 0 2px 0 rgba(255,255,255,.16),0 7px 0 -1px rgba(10,5,40,.45)}.entry input,.qr{--ink:#1d1446;--muted:#6a6290;--line:rgba(20,11,69,.15);--cran:#d6284f;--forest:#1f63d1;color:var(--ink)}</style>
@@ -175,7 +198,15 @@ body{color:var(--ink);font-family:var(--sans);overflow:hidden;background-color:v
       <div class="hello">Party mode</div>
       <div class="pcard"><div class="k">Up next</div><div class="q" id="nextQ" style="font-size:clamp(28px,3vw,54px)">The host is picking a game…</div></div>
       <div class="sheet roster"><div class="head" id="lHead">Waiting for players</div><div class="chips" id="lChips"></div></div>
+      <div class="sheet roster hidden" id="lStand"><div class="head">Tonight's standings</div><ol class="stand" id="lStandList"></ol></div>
     </div>
+  </main>
+
+  <main class="podiumTV hidden" id="vPodium">
+    <div class="hello">Tonight's winners</div>
+    <h1 class="mvp" id="mvp">MVP</h1>
+    <div class="podium" id="podium"></div>
+    <div class="sheet standTV"><ol class="stand" id="podList"></ol></div>
   </main>
 
   <main class="playing hidden" id="vPlaying">
@@ -189,10 +220,14 @@ body{color:var(--ink);font-family:var(--sans);overflow:hidden;background-color:v
 {
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const NAMES={chameleon:"Chameleon",thankful:"Who's Thankful For That?",gobble:"Gobble Minds",scribble:"Scribble Telephone",trivia:"Fast Finger Trivia",insidejob:"Inside Job",elephant:"White Elephant Bluff",naughty:"Naughty or Nice",dice:"Dirty Santa Dice",higher:"Higher or Lower",timeline:"Timeline"};
+const NAMES={chameleon:"Chameleon",thankful:"Who's Thankful For That?",gobble:"Gobble Minds",scribble:"Scribble Telephone",trivia:"Fast Finger Trivia",insidejob:"Inside Job",elephant:"White Elephant Bluff",naughty:"Naughty or Nice",dice:"Dirty Santa Dice",higher:"Higher or Lower",timeline:"Timeline",verse:"Finish the Verse",whoami:"Who Am I?"};
 const NO_TV=["chameleon","insidejob"];
 const TVP=g=>g==="thankful"?"/tv.html":`/${g}/tv.html`;
-const VIEWS=["vEntry","vLobby","vPlaying"];
+const VIEWS=["vEntry","vLobby","vPlaying","vPodium"];
+const AVC=["#ff6f92","#5aa8ff","#ffd44d","#6fe07a","#b48cff","#ff9f43","#3fd0c9","#ff7ad9"];
+const avHTML=a=>`<span class="av" style="background:${AVC[(a&&a.c)||0]}" aria-hidden="true">${(a&&a.e)||"🙂"}</span>`;
+const rank=j=>j.players.map(p=>({...p,pts:(j.room.totals||{})[p.id]||0})).sort((a,b)=>b.pts-a.pts);
+const standHTML=(rows,off=0)=>{ let place=0; return rows.map((p,i)=>{ if(i>0&&p.pts<rows[i-1].pts) place=i; return `<li><span class="r">${place+1+off}</span>${avHTML(p.av)}<span class="n">${esc(p.name)}</span><span class="p">${p.pts}</span></li>`; }).join(""); };
 const show=id=>VIEWS.forEach(v=>$(v).classList.toggle("hidden",v!==id));
 let code="", poller=null, fails=0, shown="", lock=null;
 const join=`${location.host}/party`;
@@ -222,17 +257,37 @@ function render(j){
   const r=j.room, g=r.game||"";
   if(g&&!NO_TV.includes(g)){ location.href=`${TVP(g)}?code=${r.code}&party=${r.code}`; return; }
   $("pillCode").textContent=r.code;
+  if(r.done){
+    if(shown!=="podium"){
+      show("vPodium"); $("pill").classList.remove("hidden");
+      const rows=rank(j), top=rows.slice(0,3);
+      $("mvp").textContent=top[0]&&top[0].pts?`${top[0].name} is the MVP!`:"Thanks for playing!";
+      const slot=(p,n)=>p?`<div class="pod p${n}">${n===1?'<span class="crown" aria-hidden="true">👑</span>':""}${avHTML(p.av)}<b>${esc(p.name)}</b><div class="blk">${p.pts}</div></div>`:"<div></div>";
+      $("podium").innerHTML=slot(top[1],2)+slot(top[0],1)+slot(top[2],3);
+      $("podList").innerHTML=standHTML(rows.slice(3),3);
+      $("podList").parentNode.classList.toggle("hidden",rows.length<=3);
+      setTimeout(()=>{ if(window.leafBurst) leafBurst($("podium"),60); if(window.GNSound) GNSound.play("win"); },2300);
+    }
+    shown="podium"; return;
+  }
   if(NO_TV.includes(g)){ if(shown!==g){ show("vPlaying"); $("pill").classList.remove("hidden"); } $("playQ").textContent=NAMES[g]; shown=g; return; }
   if(shown!=="lobby"){ show("vLobby"); $("pill").classList.add("hidden"); $("bigCode").textContent=r.code; qr(); }
   shown="lobby";
   const host=(j.players.find(p=>p.id===r.hostId)||{name:"The host"}).name;
   $("nextQ").textContent=`${host} is picking a game…`;
   $("lHead").textContent=`${j.players.length} player${j.players.length===1?"":"s"} in`;
-  $("lChips").innerHTML=j.players.map(p=>`<span class="chip on"><i>✓</i>${esc(p.name)}</span>`).join("");
+  $("lChips").innerHTML=j.players.map(p=>`<span class="chip on">${avHTML(p.av)}${esc(p.name)}</span>`).join("");
+  const rows=rank(j);
+  $("lStand").classList.toggle("hidden",!rows.some(p=>p.pts));
+  $("lStandList").innerHTML=standHTML(rows.slice(0,8));
+  const Q=r.queue||[];
+  if(Q.length) $("nextQ").textContent=`Up next: ${Q.map(x=>NAMES[x]).join(", ")}`;
 }
 const qc=new URLSearchParams(location.search).get("code");
 if(qc){ $("codeIn").value=qc.toUpperCase(); start(qc); } else { show("vEntry"); $("codeIn").focus(); }
 }
 </script>
+<script src="/festive.js"></script>
+<script src="/fx.js"></script>
 </body>
 </html>

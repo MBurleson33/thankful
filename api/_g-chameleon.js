@@ -17,7 +17,8 @@ async function redis(cmds) {
   return out.map(x => { if (x.error) throw new Error(x.error); return x.result; });
 }
 
-const cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 20);
+const { clean: filterWords } = require("./_filter.js");
+const cleanName = n => filterWords(String(n || "").replace(/\s+/g, " ").trim().slice(0, 20));
 const cleanId = s => String(s || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
 
 async function load(code) {

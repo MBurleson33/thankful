@@ -77,9 +77,10 @@ async function redis(cmds) {
 }
 const K = code => ({ room: P + "room:" + code, players: P + "players:" + code, answers: P + "answers:" + code });
 const pairs = arr => { const o = {}; for (let i = 0; i < (arr || []).length; i += 2) o[arr[i]] = arr[i + 1]; return o; };
-const cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 20);
+const { clean: filterWords } = require("./_filter.js");
+const cleanName = n => filterWords(String(n || "").replace(/\s+/g, " ").trim().slice(0, 20));
 const cleanId = s => String(s || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
-const cleanAnswer = t => String(t || "").replace(/\s+/g, " ").trim().slice(0, 40);
+const cleanAnswer = t => filterWords(String(t || "").replace(/\s+/g, " ").trim().slice(0, 40));
 
 // "The Pumpkin Pies!" -> "pumpkin pie"
 function norm(t) {
@@ -235,7 +236,7 @@ module.exports = async (req, res) => {
         await newRound(); await saveRoom();
       } else if (action === "swap") {
         if (room.phase !== "answer") return send(400, { error: "You can only swap the prompt while people are answering." });
-        const custom = String(body.prompt || "").replace(/\s+/g, " ").trim().slice(0, 90);
+        const custom = filterWords(String(body.prompt || "").replace(/\s+/g, " ").trim().slice(0, 90));
         room.round -= 1; await newRound(custom || null); await saveRoom();
       } else if (action === "close") {
         if (room.phase !== "answer") return send(400, { error: "Not collecting answers right now." });

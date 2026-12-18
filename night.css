@@ -71,3 +71,15 @@ html:root .grid4:not(.hl) .ch[data-i="2"]{background:linear-gradient(180deg,#ffd
 html:root .grid4:not(.hl) .ch[data-i="3"]{background:linear-gradient(180deg,#6fe07a,#2fb54a) !important;color:#0f3b17 !important}
 html:root .choices.hl .ch[data-i="0"],html:root .grid4.hl .ch[data-i="0"]{background:linear-gradient(180deg,#5aa8ff,#2f7cf0) !important}
 html:root .choices.hl .ch[data-i="1"],html:root .grid4.hl .ch[data-i="1"]{background:linear-gradient(180deg,#ff6f92,#e8335f) !important}
+
+/* party bar (party-link.js) */
+html:root .pbar{background:linear-gradient(180deg,#4b3bc4,#35279a) !important;color:#fff !important;border:2px solid #140b45 !important;box-shadow:0 3px 0 #140b45 !important;font-family:var(--sans) !important}
+html:root .pbar b{color:var(--gold) !important}
+html:root .pbar .pwho{color:var(--muted) !important}
+html:root .pbar button,html:root .pbar a{background:linear-gradient(180deg,#ffe066,#ffb21e) !important;color:#3b1d00 !important;border:2px solid #140b45 !important;font-weight:800 !important}
+html:root .pbar .pq{background:rgba(255,255,255,.08) !important;color:#fff !important;border-color:rgba(255,255,255,.25) !important}
+html:root .pbar:has(#pNext:not([hidden])) .pwho{display:none}
+
+/* kids mode: bigger everything on phones */
+html.kids body:not(.tv) .wrap{zoom:1.1}
+html:root #cats.off{opacity:.35;pointer-events:none}

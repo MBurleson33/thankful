@@ -1,0 +1,16 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["7QD66T6W9F.com.treetopbusiness.gamenight"],
+        "components": [
+          { "/": "/api/*", "exclude": true },
+          { "/": "/privacy/*", "exclude": true },
+          { "/": "/tv.html", "exclude": true },
+          { "/": "/*/tv.html", "exclude": true },
+          { "/": "/*" }
+        ]
+      }
+    ]
+  }
+}

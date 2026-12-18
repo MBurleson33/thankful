@@ -606,7 +606,7 @@ $("toOnline").onclick=()=>{ $("offlinePane").classList.add("hidden"); $("onlineP
 function goOnline(j){
   S.online=true; last={phase:"",round:-1,revealed:false,pkey:""};
   apply(j);
-  clearInterval(poller); poller=setInterval(poll,1500);
+  clearInterval(poller); poller=gnLoop(poll,1500,()=>{try{return V.room.phase}catch(e){try{return J.room.phase}catch(x){return ""}}});
 }
 async function poll(){
   if(!S.online||!O.code) return;
@@ -723,5 +723,6 @@ document.getElementById("rulesClose").onclick=()=>sc.classList.remove("open");
 sc.addEventListener("click",e=>{if(e.target===sc)sc.classList.remove("open");});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")sc.classList.remove("open");});}
 </script>
+<script src="/fx.js"></script>
 </body>
 </html>
