@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+ios/App/build/
+ios/DerivedData/
+ios/App/App/public/
+*.xcuserstate
+xcuserdata/
+ios/App/CapApp-SPM/symlinks/
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties

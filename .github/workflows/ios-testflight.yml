@@ -1,0 +1,64 @@
+name: iOS → TestFlight
+
+# Run by hand from GitHub → Actions → "iOS → TestFlight" → Run workflow.
+# Builds the Game Night iOS app on a cloud Mac and uploads it to TestFlight.
+# Signing uses App Store distribution only (no development certificates or devices),
+# created and fetched through the App Store Connect API with codemagic-cli-tools.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'App version shown in the App Store (e.g. 1.0)'
+        required: true
+        default: '1.0'
+
+jobs:
+  build:
+    # Apple-chip Macs were backed up on GitHub (Dec 2026); Intel Macs start right away
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    env:
+      BUNDLE_ID: com.treetopbusiness.gamenight
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.ASC_KEY_ID }}
+      APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.ASC_KEY_P8 }}
+      CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install packages and sync the native project
+        run: |
+          npm ci
+          npx cap sync ios
+
+      - name: Pick the newest Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)" && xcodebuild -version
+
+      - name: Install signing tools
+        run: pipx install codemagic-cli-tools
+
+      - name: Set up App Store signing
+        run: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles --project ios/App/App.xcodeproj
+
+      - name: Build the app
+        run: |
+          xcode-project build-ipa \
+            --project ios/App/App.xcodeproj \
+            --scheme App \
+            --archive-xcargs "MARKETING_VERSION=${{ inputs.version }} CURRENT_PROJECT_VERSION=${{ github.run_number }}"
+
+      - name: Upload to TestFlight
+        run: app-store-connect publish --path "$(ls build/ios/ipa/*.ipa | head -1)"
+
+      - name: Clean up keychain
+        if: always()
+        run: keychain use-login || true

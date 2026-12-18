@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Game Night</string>
+    <string name="title_activity_main">Game Night</string>
+    <string name="package_name">com.treetopbusiness.gamenight</string>
+    <string name="custom_url_scheme">com.treetopbusiness.gamenight</string>
+</resources>

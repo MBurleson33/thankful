@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5eee2">
+<meta name="theme-color" content="#191c3a">
 <title>Dirty Santa Dice</title>
 <meta name="description" content="A 12-sided die for white elephant and Dirty Santa gift exchanges. Roll it to see what to do: steal, swap, pass, open and more.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: the Game Night menu card, dressed for a gift exchange. Big, obvious, a little mischievous.
    IDEA: one 12-sided die everyone can see. Roll it, and the card underneath says what to do.
@@ -110,6 +110,9 @@ h1{margin:6px 0 0;text-align:center;font-family:var(--serif);font-weight:600;fon
 .fx-burst{position:fixed;z-index:40;pointer-events:none}.fx-burst svg{display:block;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){.rolling svg,.idle svg,.result.pull,.dialog{animation:none!important}}
 </style>
+<link rel="stylesheet" href="/night.css">
+<style id="night-scope">.chip,.result,.hist span,.flist li,.dialog,.lbar{background-image:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 45%);box-shadow:0 0 0 2px #140b45,inset 0 2px 0 rgba(255,255,255,.16),0 7px 0 -1px rgba(10,5,40,.45)}.set,.edit input{--ink:#1d1446;--muted:#6a6290;--line:rgba(20,11,69,.15);--cran:#d6284f;--forest:#1f63d1;color:var(--ink)}</style>
+<script src="/native.js"></script>
 </head>
 <body>
 <div class="wrap">

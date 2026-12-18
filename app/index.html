@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f1660">
+<meta name="robots" content="noindex">
+<title>Game Night</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#1f1660; --raised:#3b2e9e; --line:rgba(255,255,255,.16); --outline:#140b45;
+  --lamp:#ffc93c; --paper:#ffffff; --coral:#ff4f7b; --ink:#1d1446; --dim:#cbc4ff;
+  --f:"Nunito",system-ui,-apple-system,sans-serif; --d:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;
+  --panel:linear-gradient(180deg,#4b3bc4,#35279a);
+  --pshadow:0 0 0 2px #140b45,inset 0 2px 0 rgba(255,255,255,.18),0 6px 0 -1px rgba(10,5,40,.5);
+  --ease:cubic-bezier(.22,.9,.24,1);
+}
+*{box-sizing:border-box}
+html{background:var(--night);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:#fff;font:600 16px/1.45 var(--f);overflow-x:hidden;
+  background:radial-gradient(2px 2px at 12% 18%,rgba(255,255,255,.55),transparent 60%),radial-gradient(1.5px 1.5px at 78% 9%,rgba(255,255,255,.5),transparent 60%),radial-gradient(2px 2px at 64% 44%,rgba(255,255,255,.35),transparent 60%),radial-gradient(1.5px 1.5px at 22% 72%,rgba(255,255,255,.3),transparent 60%),radial-gradient(2px 2px at 88% 82%,rgba(255,255,255,.35),transparent 60%),
+    radial-gradient(90% 50% at 50% 0%,#4a35c9 0%,rgba(74,53,201,0) 70%),linear-gradient(180deg,#2a1d86 0%,#1f1660 45%,#160f4a 100%) fixed}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:3px;border-radius:8px}
+.wrap{max-width:560px;margin:0 auto;padding:18px 20px 36px}
+
+/* masthead */
+.mast{display:flex;align-items:flex-start;gap:12px}
+.mast h1{margin:0;font:400 46px/.95 var(--d);letter-spacing:.01em;text-shadow:0 4px 0 var(--outline)}
+.mast p{margin:8px 0 0;color:var(--dim);font-size:16px}
+.qrBtn{margin-left:auto;flex:none;width:46px;height:46px;border-radius:14px;border:2px solid var(--outline);background:var(--panel);box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 3px 0 var(--outline);color:#fff;display:grid;place-items:center;cursor:pointer}
+.qrBtn svg{width:20px;height:20px}
+
+/* host + join */
+.start{margin:22px 0 30px;display:grid;gap:12px}
+.host{display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,#ffe066,#ffb21e);color:#3b1d00;border:2px solid var(--outline);border-radius:22px;padding:18px 20px;text-decoration:none;box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -6px 0 rgba(0,0,0,.18),0 5px 0 var(--outline),0 14px 30px -10px rgba(255,190,40,.6);transition:transform .08s,box-shadow .08s}
+.host:active{transform:translateY(4px);box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -4px 0 rgba(0,0,0,.18),0 1px 0 var(--outline)}
+.host b{display:block;font:400 26px/1.05 var(--d);letter-spacing:.01em;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.host span{display:block;font-size:15px;font-weight:700;opacity:.8;margin-top:3px}
+.host svg{flex:none;width:30px;height:30px;margin-left:auto}
+.join{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:22px;padding:14px 14px 14px 20px;box-shadow:var(--pshadow);margin-bottom:6px}
+.join label{font:400 22px/1.1 var(--d);flex:none;text-shadow:0 2px 0 var(--outline)}
+.join label small{display:block;font:700 13px var(--f);color:var(--dim);text-shadow:none}
+.tiles{position:relative;display:flex;gap:6px;margin-left:auto}
+.tiles span{width:42px;height:50px;border-radius:12px;background:linear-gradient(180deg,#fff,#e9e5ff);color:var(--ink);display:grid;place-items:center;font:400 28px var(--d);border:2px solid var(--outline);box-shadow:inset 0 -4px 0 rgba(20,11,69,.18),0 3px 0 var(--outline);transition:transform .15s var(--ease),box-shadow .15s}
+.tiles span:empty{background:rgba(20,11,69,.45);border-color:rgba(20,11,69,.7);box-shadow:inset 0 3px 0 rgba(0,0,0,.25)}
+.tiles span.cur{border-color:var(--lamp);box-shadow:inset 0 3px 0 rgba(0,0,0,.25),0 0 0 3px rgba(255,201,60,.35)}
+.tiles span.pop{transform:translateY(-4px)}
+.tiles input{position:absolute;inset:0;opacity:0;width:100%;font-size:16px;cursor:text}
+.tiles.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.joinGo{display:none;margin-top:-4px;border:2px solid var(--outline);border-radius:18px;background:linear-gradient(180deg,#6fe07a,#2fb54a);color:#fff;font:400 22px var(--d);letter-spacing:.02em;text-shadow:0 2px 0 rgba(0,0,0,.25);padding:13px;cursor:pointer;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.18),0 4px 0 var(--outline)}
+.joinGo:active{transform:translateY(3px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 1px 0 var(--outline)}
+.joinGo.show{display:block}
+.err{min-height:0;margin:-4px 4px 0;color:var(--coral);font-size:14px}
+.err:empty{display:none}
+
+/* category tabs */
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:4px 20px 8px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:2px solid var(--outline);background:var(--panel);padding:8px 16px;border-radius:999px;font:400 17px var(--d);letter-spacing:.02em;color:#fff;cursor:pointer;position:relative;white-space:nowrap;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 3px 0 var(--outline)}
+.tab[aria-selected="true"]{background:linear-gradient(180deg,#ffe066,#ffb21e);color:#3b1d00}
+
+.tab .now{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--coral);margin-left:6px;vertical-align:2px}
+.catNote{margin:14px 0 0;color:var(--dim);font-size:15px;min-height:22px}
+
+/* the deck */
+.deck{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:6px -20px 0;padding:22px 0 30px;perspective:1400px}
+.deck::-webkit-scrollbar{display:none}
+.slot{flex:none;width:min(74vw,340px);scroll-snap-align:center;padding:0 6px}
+.card{position:relative;width:100%;aspect-ratio:3/4.35;border:0;padding:0;background:none;cursor:pointer;transform-style:preserve-3d;transition:transform .55s var(--ease)}
+.deal .card{animation:deal .7s var(--ease) backwards}
+@keyframes deal{from{opacity:0;transform:translateY(120px) rotate(var(--r,0deg)) scale(.9)}}
+.face{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;text-align:left}
+.front{display:flex;flex-direction:column;padding:20px;color:#fff;border:3px solid var(--outline);background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 45%,rgba(0,0,0,.18))!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 8px 0 var(--outline),0 26px 40px -18px rgba(0,0,0,.7)}
+.front{filter:saturate(1.45) brightness(1.12)}
+.front::before{content:"";position:absolute;inset:10px;border:1.5px solid rgba(255,255,255,.28);border-radius:16px;pointer-events:none}
+.front .mk{flex:1;display:grid;place-items:center}
+.front .mk svg{width:58%;max-height:150px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.front h2{margin:0;font:400 32px/1 var(--d);letter-spacing:.01em;text-shadow:0 3px 0 rgba(20,11,69,.6)}
+.front p{margin:8px 0 12px;font-size:15px;line-height:1.35;opacity:.85}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.facts span{display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,.22);border-radius:999px;padding:5px 10px 5px 8px;font-size:13px;font-weight:600}
+.facts svg{width:14px;height:14px}
+.flipHint{position:absolute;top:18px;right:18px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.2);display:grid;place-items:center}
+.flipHint svg{width:16px;height:16px}
+.back{transform:rotateY(180deg);background:linear-gradient(180deg,#fff,#efeaff);color:var(--ink);border:3px solid var(--outline);display:flex;flex-direction:column;padding:20px 18px 16px;box-shadow:0 8px 0 var(--outline)}
+.back h2{margin:0 0 10px;font:400 26px/1 var(--d)}
+.back ol{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;align-content:start;gap:8px;overflow-y:auto;flex:1;font-size:14px;line-height:1.33}
+.back li{counter-increment:s;display:grid;grid-template-columns:24px 1fr;gap:9px}
+.back li::before{content:counter(s);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--c);font:400 14px var(--d);border:2px solid var(--outline)}
+.back .go{display:block;margin-top:12px;border-radius:16px;padding:12px;text-align:center;font:400 20px var(--d);letter-spacing:.02em;text-decoration:none;color:#3b1d00;background:linear-gradient(180deg,#ffe066,#ffb21e);border:2px solid var(--outline);box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(0,0,0,.18),0 4px 0 var(--outline)}
+.back .alt{display:block;margin-top:6px;text-align:center;padding:9px;font-weight:600;font-size:15px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.card.flipped{transform:rotateY(180deg)}
+.count{text-align:center;color:var(--dim);font-size:14px;margin-top:-6px}
+.count b{color:#fff}
+
+/* recent */
+.recent{margin-top:30px}
+.recent h3{margin:0 0 10px;font:400 24px var(--d);letter-spacing:.01em;text-shadow:0 3px 0 var(--outline)}
+.rrow{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
+.rrow::-webkit-scrollbar{display:none}
+.rc{flex:none;display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:18px;padding:8px 16px 8px 8px;text-decoration:none;color:#fff;font-weight:800;box-shadow:var(--pshadow);margin-bottom:8px}
+.rc i{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;border:2px solid var(--outline)}
+.rc i svg{width:22px;height:22px}
+
+.foot{margin-top:34px;text-align:center;color:var(--dim);font-size:14px}
+.foot a{color:inherit}
+
+/* QR sheet (custom dialog) */
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(10,11,25,.6);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:560px;margin:0 auto;background:var(--panel);color:#fff;border:2px solid var(--outline);border-bottom:0;border-radius:26px 26px 0 0;padding:12px 22px max(20px,env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:transform .32s var(--ease),visibility 0s .32s;text-align:center}
+.sheet.open{transform:none;visibility:visible;transition:transform .32s var(--ease)}
+.sheet .grab{width:40px;height:5px;border-radius:9px;background:rgba(255,255,255,.3);margin:0 auto 14px}
+.sheet h3{margin:0;font:400 28px var(--d);text-shadow:0 3px 0 var(--outline)}
+.sheet p{margin:6px 0 16px;color:var(--dim)}
+.qrBox{background:#fff;border-radius:16px;padding:14px;width:max-content;margin:0 auto 10px;border:2px solid var(--outline);color:var(--ink)}
+.qrBox svg{display:block;width:min(210px,58vw);height:auto}
+.url{font-weight:800;margin-bottom:14px}
+.btn{display:block;width:100%;border:2px solid var(--outline);border-radius:16px;padding:13px;font:400 20px var(--d);letter-spacing:.02em;cursor:pointer;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.18),0 4px 0 var(--outline)}
+.btn+.btn{margin-top:8px}
+.btn.y{background:linear-gradient(180deg,#ffe066,#ffb21e);color:#3b1d00}
+.btn.n{background:rgba(255,255,255,.06);color:#fff;border-color:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)}
+
+@media (prefers-reduced-motion:reduce){.deal .card{animation:none}.card,.host,.tiles span{transition:none}}
+@media (min-width:700px){.mast h1{font-size:56px}}
+</style>
+<script src="/native.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <div><h1>Game Night</h1><p id="hi">Grab your phones.</p></div>
+    <button class="qrBtn" id="qrBtn" type="button" aria-label="Show a QR code for friends without the app"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="1.5" width="5" height="5" rx="1"/><rect x="9.5" y="1.5" width="5" height="5" rx="1"/><rect x="1.5" y="9.5" width="5" height="5" rx="1"/><path d="M9.5 9.5h2v2M14.5 9.5v5h-5v-2M12 12.5h.5"/></svg></button>
+  </header>
+
+  <div class="start">
+    <a class="host" href="/party/"><div><b>Host a game night</b><span>Get a code to share, then pick the games</span></div><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 7l8 8-8 8"/></svg></a>
+    <form class="join" id="jForm" autocomplete="off">
+      <label for="code">Join<small>Type the code</small></label>
+      <div class="tiles" id="tiles"><span></span><span></span><span></span><span></span><input id="code" maxlength="4" autocapitalize="characters" spellcheck="false" aria-label="4-letter game code"></div>
+    </form>
+    <p class="err" id="err" role="alert"></p>
+    <button class="joinGo" id="joinGo" type="submit" form="jForm">Join game</button>
+  </div>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Game categories"></nav>
+  <p class="catNote" id="catNote"></p>
+  <div class="deck" id="deck" aria-label="Games"></div>
+  <p class="count" id="count" aria-live="polite"></p>
+
+  <section class="recent" id="recent" hidden><h3>Jump back in</h3><div class="rrow" id="rrow"></div></section>
+
+  <p class="foot">The host picks the game, and everyone's phone follows along.<br><a href="/privacy/">Privacy</a></p>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="qSheet" role="dialog" aria-modal="true" aria-labelledby="qT">
+  <div class="grab"></div>
+  <h3 id="qT">Friends without the app?</h3>
+  <p>They can play in their phone's browser. Point their camera here.</p>
+  <div class="qrBox" id="qr"></div>
+  <div class="url" id="url"></div>
+  <button class="btn y" id="copy" type="button">Share link</button>
+  <button class="btn n" id="qClose" type="button">Close</button>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tap=(ms=10)=>{ try{ navigator.vibrate&&navigator.vibrate(ms); }catch(e){} };
+const native=!!(window.GNNative&&GNNative.isNative);
+
+// Bundled copy of the web menu's game list; refreshed from GitHub Pages below so new games show up without an app update
+let GAMES=[{"name": "Chameleon", "cat": "anytime", "color": "#2f4a3a", "mark": "<svg viewBox=\"0 0 120 84\"><g stroke=\"#e6d6b0\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M6 74 Q60 66 116 74\"/><path d=\"M44 58 L41 71 M58 59 L60 71 M80 58 L78 70 M94 54 L97 69\"/><path d=\"M40 56 C14 60 8 42 18 34 C28 26 40 36 32 44 C28 48 22 45 24 40\"/><path d=\"M38 50 C40 30 64 20 86 26 C98 29 108 38 110 46 C106 54 96 57 86 57 L46 59 C40 59 37 56 38 50Z\"/><path d=\"M60 24 L64 17 L70 22 L76 16 L80 24\"/><circle cx=\"94\" cy=\"40\" r=\"7\"/><\/g><circle cx=\"95.5\" cy=\"40\" r=\"2.8\" fill=\"#e6d6b0\"/><\/svg>", "tag": "Everyone knows the secret word except one bluffer.", "chips": ["3–20 players", "10–20 min", "Everyone's phone"], "steps": ["One person hosts and reads out a 4-letter code. Everyone joins with it.", "Press and hold your card to see the secret word. The chameleon only sees the category.", "Go around the circle giving one-word clues, then point at who you think is bluffing."]}, {"name": "Who's Thankful For That?", "cat": "thanksgiving", "color": "#8e2638", "mark": "<svg viewBox=\"0 0 64 64\"><path d=\"M44 8C36 22 26 40 18 58\" fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2\" stroke-linecap=\"round\"/><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"1.8\"><ellipse cx=\"44.5\" cy=\"7.5\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(22 44.5 7.5)\"/><ellipse cx=\"35.3\" cy=\"15\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(-18 35.3 15)\"/><ellipse cx=\"44.4\" cy=\"17\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(52 44.4 17)\"/><ellipse cx=\"31.1\" cy=\"23\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(-18 31.1 23)\"/><ellipse cx=\"40.2\" cy=\"25\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(52 40.2 25)\"/><ellipse cx=\"27\" cy=\"31\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(-18 27 31)\"/><ellipse cx=\"36.1\" cy=\"33\" rx=\"2.6\" ry=\"5.6\" transform=\"rotate(52 36.1 33)\"/><\/g><\/svg>", "tag": "Write what you're thankful for, then guess who wrote each one.", "chips": ["2+ players", "15–25 min", "Everyone's phone", "TV mode"], "steps": ["The host picks a prompt, like \"a small, everyday thing.\"", "Everyone secretly writes one answer on their phone.", "Answers are revealed one at a time. Vote on who wrote it, then hear why it matters to them."]}, {"name": "Gobble Minds", "cat": "thanksgiving", "color": "#97742f", "mark": "<svg viewBox=\"0 0 64 64\"><g stroke=\"#e6d6b0\" stroke-width=\"1.3\" stroke-linejoin=\"round\"><ellipse cx=\"16.2\" cy=\"35.2\" rx=\"5\" ry=\"11\" transform=\"rotate(-80 16.2 35.2)\" fill=\"none\"/><ellipse cx=\"18.1\" cy=\"30.0\" rx=\"5\" ry=\"11\" transform=\"rotate(-60 18.1 30.0)\" fill=\"none\"/><ellipse cx=\"21.7\" cy=\"25.7\" rx=\"5\" ry=\"11\" transform=\"rotate(-40 21.7 25.7)\" fill=\"none\"/><ellipse cx=\"26.5\" cy=\"23.0\" rx=\"5\" ry=\"11\" transform=\"rotate(-20 26.5 23.0)\" fill=\"none\"/><ellipse cx=\"32.0\" cy=\"22.0\" rx=\"5\" ry=\"11\" transform=\"rotate(0 32.0 22.0)\" fill=\"none\"/><ellipse cx=\"37.5\" cy=\"23.0\" rx=\"5\" ry=\"11\" transform=\"rotate(20 37.5 23.0)\" fill=\"none\"/><ellipse cx=\"42.3\" cy=\"25.7\" rx=\"5\" ry=\"11\" transform=\"rotate(40 42.3 25.7)\" fill=\"none\"/><ellipse cx=\"45.9\" cy=\"30.0\" rx=\"5\" ry=\"11\" transform=\"rotate(60 45.9 30.0)\" fill=\"none\"/><ellipse cx=\"47.8\" cy=\"35.2\" rx=\"5\" ry=\"11\" transform=\"rotate(80 47.8 35.2)\" fill=\"none\"/><ellipse cx=\"32\" cy=\"44\" rx=\"11\" ry=\"12\" fill=\"none\"/><circle cx=\"32\" cy=\"30\" r=\"6\" fill=\"none\"/><\/g><path d=\"M37 30l4 1.5-4 1.5z\" fill=\"#e6d6b0\"/><path d=\"M36 33c2 2 2 5 0 6-1-2-1-4 0-6z\" fill=\"#e6d6b0\"/><circle cx=\"34\" cy=\"28\" r=\"1.2\" fill=\"#e6d6b0\"/><path d=\"M28 55v6M36 55v6\" stroke=\"#e6d6b0\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><\/svg>", "tag": "Think like the table, or be the Odd Bird nobody matches.", "chips": ["3+ players", "15–30 min", "Everyone's phone", "TV mode"], "steps": ["The host picks a mode: match the table, or Odd Bird (be the only one).", "Everyone answers the same prompt, like \"Name a pie,\" in secret.", "The host merges matching answers, then scores. Watch out for the turkey!"]}, {"name": "Scribble Telephone", "cat": "anytime", "color": "#2f5d8a", "mark": "<svg viewBox=\"0 0 64 64\"><path d=\"M8 50c6-8 10 4 16-4s8-14 14-8 6 12 12 6\" fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><g stroke=\"#e6d6b0\" stroke-width=\"2\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M40 8l10 10-20 20-12 3 3-12z\"/><path d=\"M36 12l10 10\"/><\/g><\/svg>", "tag": "Draw it, guess it, pass it on, and watch it all go wrong.", "chips": ["3+ players", "15–25 min", "Everyone's phone", "TV mode"], "steps": ["Everyone writes a short phrase to start their own chain.", "Phones pass each chain along: the next person draws it, the next guesses the drawing.", "Each person reveals their own chain, then everyone votes for a favorite. Play 1–3 rounds."]}, {"name": "Fast Finger Trivia", "cat": "anytime", "color": "#5e3a5a", "mark": "<svg viewBox=\"0 0 64 64\"><path d=\"M36 8 L18 36 h13 l-4 20 l19-28 h-13 z\" fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><path d=\"M12 22l-4-2M10 32H5M52 22l4-2M54 32h5\" stroke=\"#e6d6b0\" stroke-width=\"2\" stroke-linecap=\"round\"/><\/svg>", "tag": "Know it? Tap it fast. Right answers score, and faster right answers score more.", "chips": ["2+ players", "10–20 min", "Everyone's phone", "TV mode"], "steps": ["The host picks categories: Bible, holidays, food, geography, science, history, sports, or movies & games.", "A question pops up on every phone with four answers. Tap the right one fast for up to 1,000 points.", "Build a streak for bonus points. Most points after the last question wins."]}, {"name": "Inside Job", "cat": "anytime", "color": "#3d3d5c", "mark": "<svg viewBox=\"0 0 120 84\"><g stroke=\"#e6d6b0\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M14 36 C22 22 44 20 60 30 C76 20 98 22 106 36 C102 54 82 62 70 52 C66 49 63 46 60 46 C57 46 54 49 50 52 C38 62 18 54 14 36Z\"/><path d=\"M14 36 C8 34 5 30 4 25 M106 36 C112 34 115 30 116 25\"/><ellipse cx=\"38\" cy=\"38\" rx=\"9\" ry=\"6\"/><ellipse cx=\"82\" cy=\"38\" rx=\"9\" ry=\"6\"/><\/g><\/svg>", "tag": "Everyone knows the secret location except the Mole.", "chips": ["3–12 players", "10–20 min", "Everyone's phone"], "steps": ["One person hosts and reads out a 4-letter code. Everyone joins with it.", "Press and hold your card to see the location and your role. The Mole doesn't know where you are.", "Take turns asking sneaky questions, then vote on the Mole. The Mole wins by guessing the location or dodging the vote."]}, {"name": "White Elephant Bluff", "cat": "christmas", "color": "#a8432f", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.2\" stroke-linejoin=\"round\"><rect x=\"14\" y=\"28\" width=\"36\" height=\"26\" rx=\"2\"/><rect x=\"11\" y=\"20\" width=\"42\" height=\"9\" rx=\"2\"/><path d=\"M32 20v34\"/><path d=\"M32 20c-4-9-15-9-12-2 2 4 8 3 12 2zM32 20c4-9 15-9 12-2-2 4-8 3-12 2z\"/><\/g><\/svg>", "tag": "Bid on mystery gifts. Your elf whispers what each is worth, but some elves lie.", "chips": ["3+ players", "10–20 min", "Everyone's phone", "TV mode"], "steps": ["Everyone starts with 100 Jingle Bucks. A wrapped gift comes up, and your phone shows a secret tip on what it's worth.", "Some tips are true and some are fake. Talk it up, bluff, then bid in secret. Highest bid wins and pays.", "The gift is unwrapped and everyone's tip is shown. Leftover Jingle Bucks plus your gifts is your score."]}, {"name": "Naughty or Nice", "cat": "christmas", "color": "#6e2a3a", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 12h24v40H20z\"/><path d=\"M25 22l3 3 5-5M25 40l3 3 5-5\"/><path d=\"M25 30l6 6M31 30l-6 6\"/><path d=\"M37 23h3M37 33h3M37 41h3\"/></g><\/svg>", "tag": "Confess anonymously, then guess how naughty the room really is.", "chips": ["3+ players", "10–15 min", "Everyone's phone", "TV mode"], "steps": ["A Christmas confession comes up, like \"I've re-gifted a present.\"", "Secretly tap Naughty if you've done it or Nice if you haven't, then guess how many said Naughty.", "Only the total is revealed. Exactly right scores 3, off by one scores 1."]}, {"name": "Dirty Santa Dice", "cat": "christmas", "color": "#8e2638", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M32 6l24 17-9 28H17L8 23z\"/><path d=\"M32 18l12 9-5 14H25l-5-14z\"/><path d=\"M32 6v12M56 23l-12 4M47 51l-8-10M17 51l8-10M8 23l12 4\"/></g><\/svg>", "tag": "A 12-sided die for your gift exchange: steal, swap, pass and more.", "chips": ["Any group", "One phone or the TV", "No sign-in"], "steps": ["To start, everyone picks a wrapped gift at random and sits in a circle.", "On your turn, roll the die and do what it says: steal a gift, swap, pass, and more.", "Pick Dirty Santa, Kind Santa (no stealing) or Total Chaos, or write your own 12 actions."], "link": "dice/", "linkText": "Open the dice"}, {"name": "Higher or Lower", "cat": "faith", "color": "#2f5d8a", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 32V14M13 22l9-9 9 9\"/><path d=\"M42 32v18M33 42l9 9 9-9\"/></g><\/svg>", "tag": "Bible numbers, head to head: is the next one higher or lower?", "chips": ["2+ players", "10–15 min", "Everyone's phone", "TV mode"], "steps": ["A Bible fact and its number are showing, like \"Adam's age when he died: 930 years.\"", "A new fact comes up with its number hidden. Tap Higher or Lower fast for up to 1,000 points.", "See the real number and the verse, then that fact becomes the next one to beat. Most points wins."]}, {"name": "Timeline", "cat": "faith", "color": "#6b5a2e", "mark": "<svg viewBox=\"0 0 64 64\"><g fill=\"none\" stroke=\"#e6d6b0\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M10 32h44\"/><circle cx=\"16\" cy=\"32\" r=\"4\"/><circle cx=\"32\" cy=\"32\" r=\"4\"/><circle cx=\"48\" cy=\"32\" r=\"4\"/><path d=\"M16 24v-8M32 40v8M48 24v-8\"/></g><\/svg>", "tag": "Put Bible events in order, earliest to latest.", "chips": ["2+ players", "10–20 min", "Everyone's phone", "TV mode"], "steps": ["Each round, every phone gets the same 4 or 5 Bible events, shuffled.", "Tap them in from earliest to latest, then lock it in. 100 points for each one in the right spot.", "Get the whole order right for a speed bonus. The reveal shows the real order with the verses."]}];
+const CATS=[
+  {id:"anytime",name:"Anytime",blurb:"Good for any night of the year."},
+  {id:"faith",name:"Faith",blurb:"Bible games for small groups and church nights."},
+  {id:"valentines",name:"Valentine's",blurb:"For couples' nights and friends.",win:[2,1,2,14]},
+  {id:"easter",name:"Easter",blurb:"For spring get-togethers.",win:[3,15,4,30]},
+  {id:"summer",name:"Summer",blurb:"For cookouts and long evenings.",win:[6,1,8,31]},
+  {id:"halloween",name:"Fall",blurb:"For harvest parties and fall nights.",win:[10,1,10,31]},
+  {id:"thanksgiving",name:"Thanksgiving",blurb:"Made for the Thanksgiving table, and fine any time you're counting blessings.",win:[11,1,11,30]},
+  {id:"christmas",name:"Christmas",blurb:"For Christmas parties and New Year's.",win:[12,1,1,6]}
+];
+const PATHS={"Chameleon":"/chameleon/","Who's Thankful For That?":"/","Gobble Minds":"/gobble/","Scribble Telephone":"/scribble/","Fast Finger Trivia":"/trivia/","Inside Job":"/insidejob/","White Elephant Bluff":"/elephant/","Naughty or Nice":"/naughty/","Dirty Santa Dice":"/dice/","Higher or Lower":"/higher/","Timeline":"/timeline/"};
+const appLink=l=>/^https?:/.test(l)?l.replace(/^https:\/\/thankful-ebon\.vercel\.app/,""):"/"+l.replace(/^\.?\//,"");
+const pathOf=g=>PATHS[g.name]||(g.link?appLink(g.link):null);
+const inSeason=(w,d=new Date())=>{ if(!w) return false; const n=(d.getMonth()+1)*100+d.getDate(),a=w[0]*100+w[1],b=w[2]*100+w[3]; return a<=b?(n>=a&&n<=b):(n>=a||n<=b); };
+
+const hr=new Date().getHours();
+$("hi").textContent=hr<12?"Morning! Plan tonight's games.":hr<17?"Grab your phones.":"Tonight's the night. Grab your phones.";
+
+// ---------- recent games (this phone only)
+const RKEY="gn-recent-v1";
+const recent=()=>{ try{ return JSON.parse(localStorage.getItem(RKEY)||"[]"); }catch(e){ return []; } };
+const remember=n=>{ try{ localStorage.setItem(RKEY,JSON.stringify([n,...recent().filter(x=>x!==n)].slice(0,6))); }catch(e){} };
+document.addEventListener("click",e=>{ const a=e.target.closest("[data-play]"); if(a) remember(a.dataset.play); });
+
+// ---------- tabs + deck
+const ICON={
+  who:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.5 14c.5-3 2.3-4.5 4.5-4.5s4 1.5 4.5 4.5M11 3.5a2.3 2.3 0 010 4.4M12.5 9.8c1.3.6 2 2 2.2 4.2"/></svg>',
+  time:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.5V8l2.5 1.6"/></svg>',
+  tv:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="3" width="13" height="8.5" rx="1.5"/><path d="M5.5 14h5"/></svg>',
+  flip:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5A5.5 5.5 0 0112.8 4.5M13.5 2v3h-3M13.5 9.5A5.5 5.5 0 013.2 11.5M2.5 14v-3h3"/></svg>'
+};
+let cat="all";
+function groups(){
+  return CATS.map((c,i)=>({...c,i,now:inSeason(c.win),list:GAMES.filter(g=>(g.cat||"anytime")===c.id)}))
+    .filter(c=>c.list.length)
+    .sort((a,b)=>(b.now-a.now)||((a.id!=="anytime")-(b.id!=="anytime"))||(a.i-b.i));
+}
+function cardHTML(g,k){
+  const p=pathOf(g), solo=!!g.link;
+  const who=g.chips.find(c=>/player|group/i.test(c))||g.chips[0]||"", time=g.chips.find(c=>/min/.test(c));
+  const tv=g.chips.some(c=>/TV mode/i.test(c));
+  const facts=[who&&`<span>${ICON.who}${esc(who)}</span>`,time&&`<span>${ICON.time}${esc(time)}</span>`,tv&&`<span>${ICON.tv}TV</span>`].filter(Boolean).join("");
+  const play=solo
+    ? `<a class="go" href="${esc(p)}" data-play="${esc(g.name)}">${esc(g.linkText||"Open")}</a>`
+    : `<a class="go" href="/party/" data-play="${esc(g.name)}">Host a game night</a>${p?`<a class="alt" href="${esc(p)}" data-play="${esc(g.name)}">Or play just ${esc(g.name)}</a>`:""}`;
+  return `<div class="slot"><div class="card" role="button" tabindex="0" aria-label="${esc(g.name)}. Tap to see how to play" style="--c:${g.color};--r:${(k%2?6:-6)}deg;animation-delay:${Math.min(k,4)*90}ms">
+    <div class="face front" style="background:${g.color}"><span class="flipHint" aria-hidden="true">${ICON.flip}</span><div class="mk">${g.mark}</div><h2>${esc(g.name)}</h2><p>${esc(g.tag)}</p><div class="facts">${facts}</div></div>
+    <div class="face back"><h2>${esc(g.name)}</h2><ol>${g.steps.map(s=>`<li><span>${esc(s)}</span></li>`).join("")}</ol>${play}</div>
+  </div></div>`;
+}
+let list=[];
+function render(deal){
+  const G=groups();
+  if(cat!=="all"&&!G.some(c=>c.id===cat)) cat="all";
+  $("tabs").innerHTML=[{id:"all",name:"All games"},...G].map(c=>`<button class="tab" type="button" role="tab" data-c="${c.id}" aria-selected="${cat===c.id}">${esc(c.name)}${c.now?'<span class="now" aria-label="in season"></span>':""}</button>`).join("");
+  const cur=G.find(c=>c.id===cat);
+  $("catNote").textContent=cur?cur.blurb:(G.find(c=>c.now)?`${G.find(c=>c.now).name} games are in season, so they're up first.`:"Swipe through the games. Tap one to see how it's played.");
+  list=cat==="all"?G.flatMap(c=>c.list):cur.list;
+  const deck=$("deck");
+  deck.classList.toggle("deal",!!deal);
+  deck.innerHTML=list.map(cardHTML).join("");
+  pad(); deck.scrollLeft=0; centerIdx=0; lastIdx=0; fan(); counter();
+  const R=recent().map(n=>GAMES.find(g=>g.name===n)).filter(Boolean);
+  $("recent").hidden=!R.length;
+  $("rrow").innerHTML=R.map(g=>`<a class="rc" href="${esc(pathOf(g)||"/party/")}" data-play="${esc(g.name)}"><i style="background:${g.color}">${g.mark}</i>${esc(g.name)}</a>`).join("");
+}
+// fan the cards: the centered card sits flat, its neighbors tilt and drop like a hand of cards
+let raf=0, centerIdx=0;
+function pad(){ const d=$("deck"), s=d.firstElementChild; if(!s) return; const p=Math.max(0,(d.clientWidth-s.offsetWidth)/2)+"px"; d.style.paddingLeft=p; d.style.paddingRight=p; }
+function fan(){
+  const deck=$("deck"), mid=deck.scrollLeft+deck.clientWidth/2;
+  let best=1e9;
+  [...deck.children].forEach((s,i)=>{
+    const c=s.offsetLeft+s.offsetWidth/2, d=(c-mid)/s.offsetWidth;
+    const a=Math.max(-1.6,Math.min(1.6,d));
+    s.style.transform=`translateY(${Math.abs(a)*26}px) rotate(${a*7}deg) scale(${1-Math.min(Math.abs(a),1)*.1})`;
+    s.style.zIndex=String(100-Math.round(Math.abs(d)*10));
+    if(Math.abs(d)<best){ best=Math.abs(d); centerIdx=i; }
+  });
+}
+function counter(){ $("count").innerHTML=list.length?`<b>${centerIdx+1}</b> of ${list.length}`:""; }
+let lastIdx=0;
+$("deck").addEventListener("scroll",()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ fan(); if(centerIdx!==lastIdx){ lastIdx=centerIdx; counter(); tap(6); document.querySelectorAll(".card.flipped").forEach(c=>c.classList.remove("flipped")); } }); },{passive:true});
+addEventListener("resize",()=>{ pad(); fan(); });
+
+$("deck").addEventListener("click",e=>{
+  if(e.target.closest("a")) return;
+  const card=e.target.closest(".card"); if(!card) return;
+  const slot=card.parentNode, i=[...$("deck").children].indexOf(slot);
+  if(i!==centerIdx){ slot.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"}); return; }
+  card.classList.toggle("flipped"); tap(15);
+});
+$("deck").addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("card")){ e.preventDefault(); e.target.classList.toggle("flipped"); } });
+$("tabs").addEventListener("click",e=>{
+  const t=e.target.closest(".tab"); if(!t||t.dataset.c===cat) return;
+  tap(); cat=t.dataset.c; render(true);
+  $("tabs").querySelector(`[data-c="${cat}"]`).scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
+});
+render(true);
+
+// ---------- join: letter tiles over one hidden input
+const tiles=[...$("tiles").querySelectorAll("span")];
+const paint=()=>{ const v=$("code").value, f=document.activeElement===$("code"); tiles.forEach((s,i)=>{ s.textContent=v[i]||""; s.classList.toggle("cur",f&&i===Math.min(v.length,3)&&!(v.length===4)); }); $("joinGo").classList.toggle("show",v.length===4); };
+$("code").addEventListener("input",e=>{
+  const before=tiles.filter(s=>s.textContent).length;
+  e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4); $("err").textContent="";
+  paint();
+  const n=e.target.value.length;
+  if(n>before&&tiles[n-1]){ tap(); tiles[n-1].classList.add("pop"); setTimeout(()=>tiles[n-1].classList.remove("pop"),150); }
+});
+$("code").addEventListener("focus",paint); $("code").addEventListener("blur",paint);
+$("jForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const c=$("code").value;
+  if(c.length!==4){ $("err").textContent="Codes are 4 letters. Check the host's screen."; $("tiles").classList.remove("shake"); void $("tiles").offsetWidth; $("tiles").classList.add("shake"); $("code").focus(); return; }
+  location.href=`/party/?code=${c}`;
+});
+
+// ---------- QR for friends playing in a browser
+const here="https://link33.vercel.app/games";
+const openQ=()=>{ tap(); $("url").textContent=here.replace(/^https?:\/\//,"");
+  try{ const q=qrcode(0,"M"); q.addData(here); q.make(); $("qr").innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true}); }
+  catch(e){ $("qr").innerHTML="<p style='margin:0;padding:20px'>The QR code couldn't load. Share the link below.</p>"; }
+  $("qSheet").classList.add("open"); $("scrim").classList.add("open"); };
+const closeQ=()=>{ $("qSheet").classList.remove("open"); $("scrim").classList.remove("open"); };
+$("qrBtn").onclick=openQ; $("qClose").onclick=closeQ; $("scrim").onclick=closeQ;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeQ(); });
+if(!native) $("copy").textContent="Copy link";
+$("copy").onclick=async()=>{ try{ await navigator.clipboard.writeText(here); if(!native){ $("copy").textContent="Copied"; setTimeout(()=>$("copy").textContent="Copy link",1800); } }catch(e){ $("copy").textContent="Couldn't copy. Long-press the link above"; } };
+
+// ---------- refresh the game list from the web menu
+fetch("https://mburleson33.github.io/games/",{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+  const m=t.match(/const GAMES=(\[[\s\S]*?\}\]);/); if(!m) return;
+  const fresh=JSON.parse(m[1]); if(!Array.isArray(fresh)||!fresh.length||JSON.stringify(fresh)===JSON.stringify(GAMES)) return;
+  GAMES=fresh; render(false);
+}).catch(()=>{});
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" async></script>
+</body>
+</html>

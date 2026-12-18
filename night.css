@@ -1,0 +1,73 @@
+/* night.css: the Game Night look for every game page (phones, TV and party mode).
+   A mobile-game style: deep purple night, glossy purple panels with a dark outline,
+   chunky 3D buttons (yellow to go, blue for choices) and a bold rounded display font.
+   Loaded after each page's own styles. The per-page "night-scope" block that follows this file
+   adds the panel finish to each page's card surfaces and keeps white inputs readable. */
+
+html:root{
+  --linen:#1f1660; --linen2:#281d72; --card:#3b2e9e; --paper:#3b2e9e;
+  --ink:#ffffff; --muted:#cbc4ff; --line:rgba(255,255,255,.16);
+  --cran:#ff4f7b; --cran-2:#ff6f92; --cran-soft:rgba(255,79,123,.2);
+  --forest:#2f8cff; --forest-2:#5aa8ff; --forest-deep:#1f63d1;
+  --gold:#ffc93c; --gold-soft:#ffe28a; --gold-pale:rgba(255,201,60,.14); --mist:rgba(255,201,60,.14);
+  --outline:#140b45; --lamp:#ffc93c;
+  --serif:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;
+  --sans:"Nunito",system-ui,-apple-system,sans-serif;
+  --shadow:0 0 0 2px #140b45,0 8px 0 -2px rgba(0,0,0,.3);
+  background:#1f1660;
+  color-scheme:dark;
+}
+html:root body{
+  background:
+    radial-gradient(2px 2px at 12% 18%,rgba(255,255,255,.55),transparent 60%),
+    radial-gradient(1.5px 1.5px at 78% 9%,rgba(255,255,255,.5),transparent 60%),
+    radial-gradient(2px 2px at 64% 34%,rgba(255,255,255,.35),transparent 60%),
+    radial-gradient(1.5px 1.5px at 30% 62%,rgba(255,255,255,.3),transparent 60%),
+    radial-gradient(2px 2px at 88% 72%,rgba(255,255,255,.35),transparent 60%),
+    radial-gradient(90% 55% at 50% 0%,#4a35c9 0%,rgba(74,53,201,0) 70%),
+    linear-gradient(180deg,#2a1d86 0%,#1f1660 45%,#160f4a 100%) !important;
+  background-attachment:fixed !important;
+  color:var(--ink);
+  font-weight:600;
+}
+html:root *{font-style:normal !important}
+/* display type: chunky, with a dark drop like game titles */
+html:root h1,html:root h2,html:root h3{font-family:var(--serif);font-weight:400;letter-spacing:.01em;text-shadow:0 3px 0 rgba(20,11,69,.65)}
+html:root b,html:root strong{font-weight:800}
+html:root ::selection{background:var(--gold);color:var(--outline)}
+
+/* chunky 3D buttons */
+html:root .btn{border:2px solid var(--outline) !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.25),inset 0 -5px 0 rgba(0,0,0,.22),0 4px 0 var(--outline) !important;transition:transform .08s,box-shadow .08s;font-family:var(--serif) !important;font-weight:400 !important;letter-spacing:.02em;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+html:root .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.25),inset 0 -3px 0 rgba(0,0,0,.22),0 1px 0 var(--outline) !important}
+html:root .btn:not(.btn-go):not(.btn-quiet){background:linear-gradient(180deg,#5aa8ff,#2f7cf0) !important;color:#fff !important}
+html:root .btn-go{background:linear-gradient(180deg,#ffe066,#ffb21e) !important;color:#3b1d00 !important;text-shadow:0 1px 0 rgba(255,255,255,.4) !important}
+html:root .btn-go:disabled,html:root .btn-go[disabled]{filter:grayscale(.6);opacity:.6}
+html:root .btn.btn-quiet{background:rgba(255,255,255,.06) !important;color:inherit !important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.22) !important;border-color:transparent !important;text-shadow:none}
+/* answer and choice buttons get the same 3D finish */
+html:root .ch,html:root .pool button,html:root .goal button,html:root .cats button{border:2px solid var(--outline) !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -4px 0 rgba(0,0,0,.22),0 3px 0 var(--outline) !important}
+html:root .goal button,html:root .cats button{background:linear-gradient(180deg,#4b3bc4,#35279a);color:#fff}
+html:root .goal button.sel,html:root .cats button.sel{background:linear-gradient(180deg,#ffe066,#ffb21e) !important;color:#3b1d00 !important}
+
+/* custom dialogs from invite.js and party-link.js */
+html:root .idlg,html:root .pdlg{background:linear-gradient(180deg,#4b3bc4,#35279a) !important;color:#fff !important;border:2px solid var(--outline) !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 10px 0 -2px rgba(0,0,0,.35) !important}
+html:root .idlg p,html:root .pdlg p{color:var(--muted) !important}
+html:root .idlg .icode{color:var(--gold) !important;text-shadow:0 3px 0 var(--outline)}
+html:root .idlg .ig{background:linear-gradient(180deg,#ffe066,#ffb21e) !important;color:#3b1d00 !important;border:2px solid var(--outline) !important;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2),0 3px 0 var(--outline) !important}
+html:root .idlg .iq,html:root .pq{color:#fff !important;border-color:rgba(255,255,255,.25) !important}
+html:root .idlg::after{border-color:rgba(255,255,255,.18) !important}
+
+/* small helpers added by native.js and invite.js */
+.gnBack,html:root .inv{background:linear-gradient(180deg,#4b3bc4,#35279a) !important;color:#fff !important;border:2px solid #140b45 !important;box-shadow:0 2px 0 #140b45 !important}
+html:root :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* four-answer games (trivia): bright game colors instead of the old muted ones */
+html:root .choices:not(.hl) .ch[data-i="0"]{background:linear-gradient(180deg,#ff6f92,#e8335f) !important}
+html:root .choices:not(.hl) .ch[data-i="1"]{background:linear-gradient(180deg,#5aa8ff,#2f7cf0) !important}
+html:root .choices:not(.hl) .ch[data-i="2"]{background:linear-gradient(180deg,#ffd44d,#f0a417) !important;color:#3b1d00 !important}
+html:root .choices:not(.hl) .ch[data-i="3"]{background:linear-gradient(180deg,#6fe07a,#2fb54a) !important;color:#0f3b17 !important}
+html:root .grid4:not(.hl) .ch[data-i="0"]{background:linear-gradient(180deg,#ff6f92,#e8335f) !important}
+html:root .grid4:not(.hl) .ch[data-i="1"]{background:linear-gradient(180deg,#5aa8ff,#2f7cf0) !important}
+html:root .grid4:not(.hl) .ch[data-i="2"]{background:linear-gradient(180deg,#ffd44d,#f0a417) !important;color:#3b1d00 !important}
+html:root .grid4:not(.hl) .ch[data-i="3"]{background:linear-gradient(180deg,#6fe07a,#2fb54a) !important;color:#0f3b17 !important}
+html:root .choices.hl .ch[data-i="0"],html:root .grid4.hl .ch[data-i="0"]{background:linear-gradient(180deg,#5aa8ff,#2f7cf0) !important}
+html:root .choices.hl .ch[data-i="1"],html:root .grid4.hl .ch[data-i="1"]{background:linear-gradient(180deg,#ff6f92,#e8335f) !important}

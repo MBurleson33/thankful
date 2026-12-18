@@ -3,8 +3,8 @@
 (function () {
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isTV = document.body.classList.contains("tv");
-  const COLORS = ["#b08a3e", "#8e2638", "#2f4a3a", "#c9a45c", "#a8432f"];
-  const LEAF = "M20 2c7 6 10 14 8 22-2 7-6 11-8 14-2-3-6-7-8-14-2-8 1-16 8-22z";
+  const COLORS = ["#ffc845", "#ff6f5e", "#6a72e6", "#3fc1b0", "#f7f2e8"];
+  const LEAF = "M13 5h14a3 3 0 013 3v24a3 3 0 01-3 3H13a3 3 0 01-3-3V8a3 3 0 013-3z";   // little playing cards
   const VEIN = "M20 6v31";
   const svg = c => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${LEAF}" fill="${c}"/><path d="${VEIN}" stroke="rgba(255,252,247,.5)" stroke-width="1.2" fill="none"/></svg>`;
 
